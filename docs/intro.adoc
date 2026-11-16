@@ -1,0 +1,24 @@
+== HAL for stm32 microcontrollers
+
+=== Usage
+
+First of all, you need your ioc file ready.
+
+[source, bash]
+----
+# meson subprojects download
+----
+
+hal.wrap:
+[source, meson]
+----
+[wrap-git]
+url = https://github.com/embeddedrealityworks/hal.git
+----
+
+Main meson file:
+
+[source, meson]
+----
+hal_sub = subproject('hal', default_options: ['ioc=path/to/your.ioc'])
+----
