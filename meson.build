@@ -14,49 +14,35 @@ project('hal', ['cpp'],
   meson_version: '>=1.12',
   )
 
-# read project configuration from .ioc file
 fs = import('fs')
 python3 = import('python').find_installation('python3')
-ioc_parse = meson.current_source_dir() / 'scripts' / 'ioc_parse.py'
-
-ioc_file = get_option('ioc')
-if not fs.is_absolute(ioc_file)
-  error('The path to the .ioc file must be absolute. :', + ioc_file)
-endif
-if not fs.is_file(ioc_file)
-  error('The .ioc file does not exists. :', ioc_file)
-endif
-
-ioc = {}
-ioc_kv = run_command(python3, ioc_parse, ioc_file, check: true)
-foreach line : ioc_kv.stdout().split('\n')
-  if line != ''
-    kv = line.split('=')
-    ioc += {kv[0]: '='.join(kv.slice(1, kv.length()))}
-  endif
-endforeach
-ioc = {}
-ioc_conf = configuration_data(ioc)
 
 # dependencies
 
 cib_sub = subproject('compile-time-init-build')
 cib_dep = cib_sub.get_variable('cib_dep')
 
-stm32_sub = subproject('stm32')
-stm32_dep = stm32_sub.get_variable('stm32_dep')
+groov_dep = subproject('generic-register-operation-optimizer').get_variable('groov_dep')
 
-mpunits_sub = subproject('mpunits')
-mpunits_dep = mpunits_sub.get_variable('mpunits_dep')
+mpunits_sub = subproject('mp-units', default_options: {'mp_units_api_freestanding': true})
+mpunits_dep = mpunits_sub.get_variable('mp_dep')
 
+# include/hal: interfaces, chip drivers and register buses, independent of the
+# MCU vendor. platform/<name>: that vendor's implementations, behind
+# <hal/platform/...>.
 hal_inc = include_directories('include')
-hal_dep = declare_dependency(
+hal_core_dep = declare_dependency(
   include_directories: hal_inc,
-  dependencies: [cib_dep, stm32_dep, mpunits_dep],
+  dependencies: [groov_dep, mpunits_dep],
   )
+
+subdir('include' / 'platform' / get_option('platform'))
+
+hal_dep = declare_dependency(dependencies: [hal_core_dep, platform_dep, cib_dep])
 
 if get_option('tests')
   subdir('tests')
+  subdir('examples')
 endif
 
 if get_option('docs')

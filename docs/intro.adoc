@@ -2,13 +2,6 @@
 
 === Usage
 
-First of all, you need your ioc file ready.
-
-[source, bash]
-----
-# meson subprojects download
-----
-
 hal.wrap:
 [source, meson]
 ----
@@ -16,9 +9,111 @@ hal.wrap:
 url = https://github.com/embeddedrealityworks/hal.git
 ----
 
-Main meson file:
+[source, bash]
+----
+meson subprojects download
+----
+
+The part, the peripherals to instantiate and the clock tree come from a
+STM32CubeMX `.ioc` file (absolute path):
 
 [source, meson]
 ----
-hal_sub = subproject('hal', default_options: ['ioc=path/to/your.ioc'])
+hal_sub = subproject('hal', default_options: ['ioc=/abs/path/to/your.ioc'])
+hal_dep = hal_sub.get_variable('hal_dep')
 ----
+
+or, without an `.ioc`, from the stm32 options in a machine file, as
+`tests/data/nucleo-f411re.ini` does (`[stm32:project options]`). Options set
+there override the `.ioc`. `scripts/ioc-parse.py` reads `Mcu.UserName`, the
+`Mcu.IP*` list and the `RCC.*` clock settings; MSI ranges are not mapped yet
+(set `msi_hz` in a machine file).
+
+Configure with a toolchain file from the stm32 subproject:
+
+[source, bash]
+----
+meson setup build --cross-file subprojects/stm32/tests/data/toolchain.txt \
+                  --cross-file tests/data/nucleo-f411re.ini
+meson test -C build   # host tests on mock registers
+----
+
+=== API
+
+Every peripheral is an empty type named by its `mcu::` instance, with its
+configuration checked at compile time against the clock tree. Transfers
+return senders; each has a blocking `_now` form that returns
+`std::expected<T, hal::Error>`.
+
+[source, cpp]
+----
+#include <drivers/bme280.hpp>
+#include <drivers/mcp23017.hpp>
+#include <hal/platform/gpio.hpp>
+#include <hal/platform/i2c.hpp>
+
+namespace hal = erworks::hal;
+using namespace hal::units;
+using groov::literals::operator""_f;
+using groov::literals::operator""_r;
+
+constexpr hal::pin<mcu::gpiob, 6>                   scl{};
+constexpr hal::i2c<mcu::i2c1, {.speed = 400 * kHz}> i2c1{};
+constexpr hal::drivers::mcp23017<i2c1, 0x20>        io{};
+hal::drivers::bme280<i2c1, 0x76>                    sensor{}; // or <spi1, cs_pin>
+
+scl.alternate(4, hal::Drive::open_drain); // AF4 on F4
+i2c1.init();
+hal::write(io("iodira"_r = std::uint8_t{0x00}));  // result<>
+hal::write(io("olata.ol3"_f = true));             // read-modify-write over I2C
+auto pins = hal::read(io / "gpiob"_r);             // result<...>, converts to uint8_t
+hal::wait(sensor.init());
+auto m = sensor.read_now(); // m->temperature_cdeg
+----
+
+=== Chip drivers
+
+A chip's registers are a `groov::group` like the MCU's peripherals, with
+`hal::reg_bus` as the bus: it turns groov's register reads and writes into
+transfers on the chip's device (`hal::device_for<Bus, Sel>`: an
+`i2c_device` for an I2C bus and an address, an `spi_device` for an SPI bus and
+a chip select pin). `reg_bus<Dev, Proto, Order>` takes how a register is
+addressed (`reg_address`: the register byte; `spi_bit7_read`: bit 7 set to
+read) and the byte order of wider registers. A write that does not cover a
+whole register reads it first over the bus; a write naming several registers
+is one transaction each. `reg_bus::read_block` reads bursts that are not
+registers (calibration, a sample's data registers).
+
+Use `hal::read` and `hal::write` for blocking access: they keep bus errors
+(`Error::nack`...), where `groov::sync_read` and `sync_write` would drop them.
+`groov::read` and `groov::write` give the senders.
+
+Pins are configured by hand: the alternate function number on F4, the AFIO
+remap on F1 (`mcu::afio`). Peripherals do not touch their pins.
+
+=== Platforms
+
+`include/hal` does not depend on a vendor: the configs, enums and the
+concepts drivers are written against (`i2c_bus`, `spi_bus`, `serial`,
+`can_bus`, `output_pin`), senders and errors, `i2c_device`/`spi_device`,
+`reg_bus` and the chip drivers. It needs groov, the senders library and
+mp-units only; the driver tests build with nothing else.
+
+`include/platform/<name>` implements the peripherals for one vendor, from groov
+register definitions of its parts, under `<hal/platform/...>`: `hal::pin`,
+`hal::i2c`, `hal::spi`, `hal::usart` and `hal::can`, taking the instance and
+the config from `include/hal`, with `init()`, and meeting the concepts. The
+meson option `platform` picks the directory; `stm32` is the only one so far.
+Application code written against those names and drivers moves with it; pin
+functions and instance names are the part's.
+
+To add a vendor: register definitions as groov groups (an `mcu::` namespace
+with one group per instance), `include/platform/<vendor>/meson.build` setting
+`platform_dep`, the headers above, and the vendor's name in the `platform`
+choices.
+
+In the stm32 platform the implementation is picked from the registers the
+part has, not from the family name: F1 and F4 share I2C v1 (SR1/SR2), SPI v1
+(CR1.DFF), USART v1 (SR/DR/BRR) and bxCAN, and differ in GPIO (CRL/CRH or
+MODER) and RCC names. A family with another IP fails to compile with
+`hal: ... not implemented yet`.

@@ -1,2 +1,4 @@
-option('tests', type : 'boolean', value : true, description : 'Build tests', value: 'true')
-option('docs', type : 'boolean', value : true, description : 'Build documentation', value: 'true')
+option('platform', type : 'combo', choices : ['stm32'], value : 'stm32', description : 'MCU platform: platform/<name> provides <hal/platform/...>')
+option('ioc', type : 'string', value : '', description : 'stm32 platform: absolute path to a STM32CubeMX .ioc; sets the part, peripherals and clocks')
+option('tests', type : 'boolean', value : true, description : 'Build tests')
+option('docs', type : 'boolean', value : true, description : 'Build documentation')
