@@ -1,18 +1,20 @@
-project('hal', ['cpp'],
-  version: '0.1.0',
-  default_options: [
-    'cpp_std=c++23',
-    'default_library=static',
-    'b_lto=true',
-    'cpp_eh=none',
-    'cpp_rtti=false',
-    'optimization=s',
-    'warning_level=3',
-    'debug=false',
-    'strip=true',
+project(
+    'hal',
+    ['cpp'],
+    version: '0.1.0',
+    default_options: [
+        'cpp_std=c++23',
+        'default_library=static',
+        'b_lto=true',
+        'cpp_eh=none',
+        'cpp_rtti=false',
+        'optimization=s',
+        'warning_level=3',
+        'debug=false',
+        'strip=true',
     ],
-  meson_version: '>=1.12',
-  )
+    meson_version: '>=1.12',
+)
 
 fs = import('fs')
 python3 = import('python').find_installation('python3')
@@ -22,19 +24,24 @@ python3 = import('python').find_installation('python3')
 cib_sub = subproject('compile-time-init-build')
 cib_dep = cib_sub.get_variable('cib_dep')
 
-mpunits_sub = subproject('mp-units', default_options: {'mp_units_api_freestanding': true})
+mpunits_sub = subproject(
+    'mp-units',
+    default_options: {'mp_units_api_freestanding': true},
+)
 mpunits_dep = mpunits_sub.get_variable('mp_dep')
 
 hal_inc = include_directories('include')
 hal_dep = declare_dependency(
-  include_directories: hal_inc,
-  dependencies: [cib_dep, mpunits_dep],
-  )
+    include_directories: hal_inc,
+    dependencies: [cib_dep, mpunits_dep],
+)
 
-if get_option('tests')
-  subdir('tests')
-endif
+if not meson.is_subproject()
+    if get_option('tests')
+        subdir('tests')
+    endif
 
-if get_option('docs')
-  subdir('docs')
+    if get_option('docs')
+        subdir('docs')
+    endif
 endif
