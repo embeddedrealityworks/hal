@@ -69,6 +69,10 @@ subprojects/*
 !subprojects/ut.wrap
 !subprojects/mp-units.wrap
 !subprojects/compile-time-init-build.wrap
+!subprojects/generic-register-operation-optimizer.wrap
+
+# meson wrap hash
+.meson-subproject-wrap-hash.txt
 
 # test output & cache
 Testing/
