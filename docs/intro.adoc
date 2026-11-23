@@ -1,4 +1,4 @@
-== HAL for stm32 microcontrollers
+== Portable HAL
 
 === Usage
 
@@ -14,29 +14,8 @@ url = https://github.com/embeddedrealityworks/hal.git
 meson subprojects download
 ----
 
-The part, the peripherals to instantiate and the clock tree come from a
-STM32CubeMX `.ioc` file (absolute path):
-
-[source, meson]
-----
-hal_sub = subproject('hal', default_options: ['ioc=/abs/path/to/your.ioc'])
-hal_dep = hal_sub.get_variable('hal_dep')
-----
-
-or, without an `.ioc`, from the stm32 options in a machine file, as
-`tests/data/nucleo-f411re.ini` does (`[stm32:project options]`). Options set
-there override the `.ioc`. `scripts/ioc-parse.py` reads `Mcu.UserName`, the
-`Mcu.IP*` list and the `RCC.*` clock settings; MSI ranges are not mapped yet
-(set `msi_hz` in a machine file).
-
-Configure with a toolchain file from the stm32 subproject:
-
-[source, bash]
-----
-meson setup build --cross-file subprojects/stm32/tests/data/toolchain.txt \
-                  --cross-file tests/data/nucleo-f411re.ini
-meson test -C build   # host tests on mock registers
-----
+The peripheral implementations come from a platform project (`stm32hal`, `picohal`),
+which provides `<hal/platform/...>`; see its README for part and clock setup.
 
 === API
 
@@ -99,21 +78,14 @@ concepts drivers are written against (`i2c_bus`, `spi_bus`, `serial`,
 `reg_bus` and the chip drivers. It needs groov, the senders library and
 mp-units only; the driver tests build with nothing else.
 
-`include/platform/<name>` implements the peripherals for one vendor, from groov
+A platform project implements the peripherals for one vendor, from groov
 register definitions of its parts, under `<hal/platform/...>`: `hal::pin`,
 `hal::i2c`, `hal::spi`, `hal::usart` and `hal::can`, taking the instance and
 the config from `include/hal`, with `init()`, and meeting the concepts. The
-meson option `platform` picks the directory; `stm32` is the only one so far.
-Application code written against those names and drivers moves with it; pin
-functions and instance names are the part's.
+application picks one platform project. Application code written against
+those names and drivers moves with it; pin functions and instance names are
+the part's.
 
-To add a vendor: register definitions as groov groups (an `mcu::` namespace
-with one group per instance), `include/platform/<vendor>/meson.build` setting
-`platform_dep`, the headers above, and the vendor's name in the `platform`
-choices.
-
-In the stm32 platform the implementation is picked from the registers the
-part has, not from the family name: F1 and F4 share I2C v1 (SR1/SR2), SPI v1
-(CR1.DFF), USART v1 (SR/DR/BRR) and bxCAN, and differ in GPIO (CRL/CRH or
-MODER) and RCC names. A family with another IP fails to compile with
-`hal: ... not implemented yet`.
+To add a vendor: a project with register definitions as groov groups (an
+`mcu::` namespace with one group per instance), the headers above, and a
+dependency exporting them together with `hal_dep`.

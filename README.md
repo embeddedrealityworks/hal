@@ -1,2 +1,2 @@
 # hal
-hardware abstraction layer for stm32 series of mcu's
+Portable hardware abstraction layer: peripheral interfaces (concepts, configs, senders, errors) and chip drivers. Platform implementations live in their own projects (stm32hal, picohal).

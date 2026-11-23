@@ -1,6 +1,5 @@
 == Dependencies
 
-- https://github.com/embeddedrealityworks/stm32[STM32 registers]
 - https://github.com/mpusz/mp-units[mp-units]
 - https://github.com/boost-ext/ut[Boost.UT]
 - https://github.com/intel/compile-time-init-build[Intel Compile-time Init Build]
