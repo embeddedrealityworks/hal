@@ -16,13 +16,13 @@ project(
     meson_version: '>=1.12',
 )
 
-fs = import('fs')
-python3 = import('python').find_installation('python3')
-
 # dependencies
 
 cib_sub = subproject('compile-time-init-build')
 cib_dep = cib_sub.get_variable('cib_dep')
+
+groov_sub = subproject('generic-register-operation-optimizer')
+groov_dep = groov_sub.get_variable('groov_dep')
 
 mpunits_sub = subproject(
     'mp-units',
@@ -33,7 +33,7 @@ mpunits_dep = mpunits_sub.get_variable('mp_dep')
 hal_inc = include_directories('include')
 hal_dep = declare_dependency(
     include_directories: hal_inc,
-    dependencies: [cib_dep, mpunits_dep],
+    dependencies: [cib_dep, groov_dep, mpunits_dep],
 )
 
 if not meson.is_subproject()

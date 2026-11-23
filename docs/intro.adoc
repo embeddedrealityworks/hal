@@ -26,31 +26,23 @@ return senders; each has a blocking `_now` form that returns
 
 [source, cpp]
 ----
-#include <drivers/bme280.hpp>
-#include <drivers/mcp23017.hpp>
 #include <hal/platform/gpio.hpp>
 #include <hal/platform/i2c.hpp>
 
 namespace hal = erworks::hal;
 using namespace hal::units;
-using groov::literals::operator""_f;
-using groov::literals::operator""_r;
 
 constexpr hal::pin<mcu::gpiob, 6>                   scl{};
 constexpr hal::i2c<mcu::i2c1, {.speed = 400 * kHz}> i2c1{};
-constexpr hal::drivers::mcp23017<i2c1, 0x20>        io{};
-hal::drivers::bme280<i2c1, 0x76>                    sensor{}; // or <spi1, cs_pin>
 
 scl.alternate(4, hal::Drive::open_drain); // AF4 on F4
 i2c1.init();
-hal::write(io("iodira"_r = std::uint8_t{0x00}));  // result<>
-hal::write(io("olata.ol3"_f = true));             // read-modify-write over I2C
-auto pins = hal::read(io / "gpiob"_r);             // result<...>, converts to uint8_t
-hal::wait(sensor.init());
-auto m = sensor.read_now(); // m->temperature_cdeg
 ----
 
-=== Chip drivers
+=== Writing chip drivers
+
+The drivers themselves live in the devices project; hal gives them the bus.
+
 
 A chip's registers are a `groov::group` like the MCU's peripherals, with
 `hal::reg_bus` as the bus: it turns groov's register reads and writes into
@@ -75,8 +67,7 @@ remap on F1 (`mcu::afio`). Peripherals do not touch their pins.
 `include/hal` does not depend on a vendor: the configs, enums and the
 concepts drivers are written against (`i2c_bus`, `spi_bus`, `serial`,
 `can_bus`, `output_pin`), senders and errors, `i2c_device`/`spi_device`,
-`reg_bus` and the chip drivers. It needs groov, the senders library and
-mp-units only; the driver tests build with nothing else.
+and `reg_bus`. It needs groov, the senders library and mp-units only.
 
 A platform project implements the peripherals for one vendor, from groov
 register definitions of its parts, under `<hal/platform/...>`: `hal::pin`,
