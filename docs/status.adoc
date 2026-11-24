@@ -19,4 +19,4 @@ on hardware.
 
 Not done: DMA and interrupts (the sender API leaves room for them), I2C v2
 (TIMINGR), SPI with FIFO, USART v2 (ISR/TDR), FDCAN, timeouts by time instead
-of a loop count (`detail::poll_limit`), pin and AF assignment from the `.ioc`.
+of a loop count (`detail::poll_limit`), pin and AF assignment from the machine file.

@@ -16,6 +16,12 @@ project(
     meson_version: '>=1.12',
 )
 
+# include/hal uses explicit object parameters (C++23 `this auto&& self`).
+cpp = meson.get_compiler('cpp')
+if cpp.get_id() == 'gcc' and cpp.version().version_compare('<14')
+    error('hal needs GCC 14 or later (explicit object parameters), found GCC', cpp.version())
+endif
+
 # dependencies
 
 cib_sub = subproject('compile-time-init-build')
