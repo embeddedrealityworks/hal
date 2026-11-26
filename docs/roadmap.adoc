@@ -168,14 +168,20 @@ with `i2c_base` (`write`, `read`, `write_read`, `probe`, `read_reg`,
 `write_reg`) and `spi_base`; I2C v1 and SPI v1 ported from the old code; blinky
 reports an I2C1 scan and an SPI2 loopback on the VCP at start. CCR, TRISE and
 BR checked in the ELF; host tests for the bases. Interrupt-driven bus senders
-wait for a driver that needs them. Not yet run on hardware (needs `i2c1` and
-`spi2` in the boards' `.ioc`).
+wait for a driver that needs them. I2C ran on hardware: an SSD1306 answered at
+0x3C and lit up. The SPI2 loopback has not been tried.
 
 |M9
 |Devices
 |devices
-|groov bus over I2C/SPI for device registers; MCP23017 first.
-|MCP23017 pin toggles through a groov write on hardware.
+|groov bus over I2C/SPI for device registers; SSD1306 OLED first (the
+hardware at hand), MCP23017 next.
+|The SSD1306 shows a pattern and inverts through a groov write on hardware.
+*Done* in code: `hal::device::ssd1306<I2c, Address>` in `devices`, its commands
+a groov group on a command bus (the address is the opcode; flag commands OR
+their value into it), `init()`, a frame buffer and `show()`; host test of the
+bytes on the wire; blinky draws a pattern and inverts the screen with the LED.
+Not yet run on hardware.
 
 |M10
 |picohal
