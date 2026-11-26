@@ -1,3 +1,6 @@
+# shortcut: host tests need a native build dir. In a cross build they would need
+# subproject(..., native: true), which Meson 1.12.1 breaks when a subproject is
+# reached twice ("Second call to project()"; mp11, stdx, conc are); retry on newer Meson.
 ut_dep = subproject('ut').get_variable('boostut_dep')
 
 foreach name : ['gpio']
@@ -7,8 +10,7 @@ foreach name : ['gpio']
             name + '_test',
             name + '_test.cpp',
             dependencies: [hal_dep, ut_dep],
-            # conc is set up freestanding for the target, which hides the <mutex> policy the host needs.
-            cpp_args: ['-USIMULATE_FREESTANDING'] + meson.get_compiler('cpp').get_supported_arguments(
+            cpp_args: meson.get_compiler('cpp').get_supported_arguments(
                 # GCC: groov::test's bus list (stdx::type_map) has a lambda base.
                 '-Wno-subobject-linkage',
             ),

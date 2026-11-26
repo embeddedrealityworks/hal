@@ -43,7 +43,7 @@ hal_dep = declare_dependency(
 )
 
 if not meson.is_subproject()
-    if get_option('tests')
+    if get_option('tests') and not meson.is_cross_build()
         subdir('tests')
     endif
 
