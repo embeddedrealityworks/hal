@@ -1,0 +1,185 @@
+== Roadmap
+
+*Goal:* a portable HAL designed from scratch, where `hal` holds only interfaces,
+each MCU family implements them in its own project, and the superproject runs
+blinky on a Nucleo board and on a Raspberry Pi Pico from the same source.
+
+*Done means:*
+
+* `hal` depends on no vendor: interfaces, concepts, configs, errors.
+* `stm32hal` and `picohal` implement those interfaces from groov register
+  definitions (`stm32` for STM32, RP2040 definitions for Pico).
+* Devices on I2C and SPI (`devices`) describe their registers with groov too.
+* A board is selected only by meson cross files: STM32 cross files are
+  generated from CubeMX `.ioc` files, and meson configures the linker script in
+  the platform project.
+* Init order, services and interrupts are cib configuration, not hand-written
+  call sequences.
+
+=== Design rules
+
+Interfaces are CRTP bases written with deducing `this`::
+The base in `hal` provides everything that can be built from a few primitives;
+the platform type derives from it and implements only the primitives. Deducing
+`this` removes the `static_cast<Derived const&>(*this)` boilerplate. A concept
+next to each base checks that the primitives exist.
++
+[source,cpp]
+----
+// hal
+template <typename T>
+concept output_pin = requires(T const &p) { p.write(true); p.read(); };
+
+struct pin_base {
+  void toggle(this auto const &self) { self.write(!self.read()); }
+};
+
+// stm32hal
+template <auto Port, unsigned N>
+struct pin : hal::pin_base {
+  void write(bool) const;
+  bool read() const;
+};
+----
+
+Peripherals are empty constexpr types::
+Parameterised by their groov instance and a config struct. The config is
+checked at compile time against the clock tree, with frequencies in mp-units.
+
+Registers are groov groups::
+MCU registers come from the family's register project (`stm32`, RP2040 for
+`picohal`). Device registers are groov groups whose bus is an I2C or SPI
+transfer.
+
+cib wires the system::
+Clock and peripheral init are flows (`hal::clock_init` before
+`hal::periph_init`, both before the application's `cib::RuntimeInit`);
+components extend them. Interrupts go through cib `interrupt::manager`, logging
+through cib `log`. Asynchronous transfers are senders from
+cpp-baremetal-senders-and-receivers.
+
+Board configuration::
+`.ioc` -> `ioc2cross.py` -> meson cross file -> meson properties -> generated
+part/clock headers (`stm32`) and the linker script (`stm32hal`).
+
+=== Milestones
+
+[cols="1,3,2,4,4"]
+|===
+|# |Milestone |Projects |Deliverables |Done when
+
+|M0
+|Foundations
+|hal
+|Delete the old headers (gpio, i2c, spi, usart, can, device, reg_bus, sender,
+error). CRTP base + concept pattern, `hal::error`, host tests with ut and a
+groov mock bus.
+|A sample interface and a mock implementation pass host tests; GCC 14+ and
+LLVM build.
+
+|M1
+|Board pipeline
+|stm32hal, stm32
+|`ioc2cross.py` generates the cross file, meson configures the linker script,
+startup and vector table.
+|An empty `main` links and boots for NUCLEO-F103RB and NUCLEO-F411RE from
+their `.ioc` files only.
+
+|M2
+|Clock and init flows
+|hal, stm32hal
+|Clock tree as compile-time config from cross properties, RCC enable per
+peripheral, `hal::clock_init` and `hal::periph_init` flows.
+|SYSCLK matches the `.ioc` on both boards; peripheral clocks are enabled by
+the component that uses them.
+
+|M3
+|GPIO
+|hal, stm32hal
+|`pin_base` and `output_pin`/`input_pin`; F1 (CRL/CRH) and v2 (MODER)
+implementations.
+|*Superproject blinky* (busy-wait delay) runs on both Nucleo boards.
+
+|M4
+|Time
+|hal, stm32hal
+|SysTick tick service through cib `interrupt::manager`, `delay`, timeouts.
+|*Blinky with a real delay*; the busy-wait shortcut is gone.
+
+|M5
+|Serial
+|hal, stm32hal
+|USART interface; polled implementation, then sender API.
+|Blinky prints "tick" on the ST-LINK virtual COM port.
+
+|M6
+|Interrupt-driven async
+|hal, stm32hal
+|Senders completed from IRQs for USART and the buses.
+|USART transfer completes without polling, tested on host and hardware.
+
+|M7
+|I2C and SPI
+|hal, stm32hal
+|Bus interfaces and controller implementations (I2C v1, SPI CR1.DFF first).
+|Loopback or a known chip answers on both boards.
+
+|M8
+|Devices
+|devices
+|groov bus over I2C/SPI for device registers; MCP23017 first.
+|MCP23017 pin toggles through a groov write on hardware.
+
+|M9
+|picohal
+|picohal, RP2040 registers
+|RP2040 groov register definitions, cross file, linker script, boot2,
+GPIO and time.
+|Superproject blinky runs on a Pico unchanged.
+
+|M10
+|Later
+|hal, platforms
+|DMA, CAN/FDCAN, ADC, timers/PWM.
+|Not planned yet.
+|===
+
+=== Dependency graph
+
+[graphviz]
+....
+digraph roadmap {
+  rankdir=LR;
+  node [shape=box, style=rounded];
+
+  subgraph cluster_hal    { label="hal";      M0 [label="M0\nFoundations"]; }
+  subgraph cluster_stm32  { label="stm32hal + stm32";
+    M1 [label="M1\nBoard pipeline"];
+  }
+  subgraph cluster_both   { label="hal + stm32hal";
+    M2 [label="M2\nClock + init flows"];
+    M3 [label="M3\nGPIO"];
+    M4 [label="M4\nTime"];
+    M5 [label="M5\nSerial"];
+    M6 [label="M6\nIRQ async"];
+    M7 [label="M7\nI2C + SPI"];
+  }
+  subgraph cluster_dev    { label="devices";  M8 [label="M8\nDevices"]; }
+  subgraph cluster_pico   { label="picohal";  M9 [label="M9\npicohal"]; }
+  M10 [label="M10\nDMA, CAN, ADC, PWM", style="rounded,dashed"];
+
+  blinky  [label="Blinky\n(busy-wait)", shape=doubleoctagon];
+  blinky2 [label="Blinky\n(SysTick delay)", shape=doubleoctagon];
+
+  M0 -> M2; M1 -> M2;
+  M2 -> M3; M2 -> M4;
+  M3 -> blinky; M4 -> blinky2;
+  M3 -> M5; M4 -> M5;
+  M4 -> M6; M5 -> M6;
+  M3 -> M7; M6 -> M7;
+  M7 -> M8;
+  M0 -> M9; M3 -> M9; M4 -> M9;
+  M9 -> blinky2 [style=dashed, label="Pico"];
+  M6 -> M10;
+}
+....
