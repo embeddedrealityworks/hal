@@ -52,9 +52,11 @@ MCU registers come from the family's register project (`stm32`, RP2040 for
 transfer.
 
 cib wires the system::
-Clock and peripheral init are flows (`hal::clock_init` before
-`hal::periph_init`, both before the application's `cib::RuntimeInit`);
-components extend them. Interrupts go through cib `interrupt::manager`, logging
+Applications run through `cib::top` with the platform's `hal::system`
+component, which applies the clock tree in `cib::EarlyRuntimeInit`. Components
+initialise in `cib::RuntimeInit`; a peripheral's init enables its own clock
+(an enable step per peripheral would be added twice when two pins share a port,
+which cib flows reject). Interrupts go through cib `interrupt::manager`, logging
 through cib `log`. Asynchronous transfers are senders from
 cpp-baremetal-senders-and-receivers.
 
@@ -83,15 +85,18 @@ warning-free with LLVM, GNU result logged in <<Toolchains>>.
 |`ioc2cross.py` generates the cross file, meson configures the linker script,
 startup and vector table.
 |An empty `main` links and boots for NUCLEO-F103RB and NUCLEO-F411RE from
-their `.ioc` files only.
+their `.ioc` files only. *Done* (`stm32hal/examples/empty.cpp`; vector
+tables checked in the ELF, not yet run on hardware).
 
 |M2
 |Clock and init flows
-|hal, stm32hal
-|Clock tree as compile-time config from cross properties, RCC enable per
-peripheral, `hal::clock_init` and `hal::periph_init` flows.
+|stm32hal
+|Clock tree as compile-time config from cross properties, applied by
+`hal::system` in `cib::EarlyRuntimeInit` instead of the reset handler;
+`enable_clock<G>()` for peripheral inits.
 |SYSCLK matches the `.ioc` on both boards; peripheral clocks are enabled by
-the component that uses them.
+the component that uses them. *Done* (SYSCLK, HCLK, PCLK1/2 match both
+`.ioc` files at compile time; per-peripheral enable is first used in M3).
 
 |M3
 |GPIO
