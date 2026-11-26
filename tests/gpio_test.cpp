@@ -29,7 +29,7 @@ struct mock_pin : hal::pin_base {
   void write(bool high) const { groov::sync_write(port{}("odr.od5"_f = high)); }
 
   // The test bus reads an optional: unset registers are X, read here as low.
-  [[nodiscard]] auto read() const -> bool {
+  [[nodiscard]] auto driven() const -> bool {
     auto const r = groov::sync_read(port{} / "odr.od5"_f);
     return r and (*r)["odr.od5"_f];
   }
@@ -37,8 +37,9 @@ struct mock_pin : hal::pin_base {
 
 static_assert(hal::output_pin<mock_pin>);
 static_assert(not hal::output_pin<int>);
-static_assert(hal::result<int>{std::unexpected(hal::error::nack)}.error() ==
-              hal::error::nack);
+static_assert(not hal::input_pin<mock_pin>);
+static_assert(hal::result<int>{std::unexpected(hal::Error::nack)}.error() ==
+              hal::Error::nack);
 
 // The test store holds whole registers only.
 auto odr_value() { return groov::test::get_value<port>("odr"_r).value_or(0U); }
