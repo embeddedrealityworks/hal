@@ -3,7 +3,7 @@
 # reached twice ("Second call to project()"; mp11, stdx, conc are); retry on newer Meson.
 ut_dep = subproject('ut').get_variable('boostut_dep')
 
-foreach name : ['gpio', 'log', 'time']
+foreach name : ['gpio', 'log', 'serial', 'time']
     test(
         name,
         executable(

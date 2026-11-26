@@ -139,16 +139,19 @@ port of `cmake/string_catalog.cmake`): only IDs reach the image.
 |M6
 |Serial
 |hal, stm32hal
-|USART interface; polled implementation, then sender API; timeouts on
-`hal::clock`.
-|Blinky prints "tick" on the ST-LINK virtual COM port.
+|`hal::serial_base` (`write`/`read` with timeouts) and the polled USART v1
+port; `clock_base::deadline` for timeouts on `hal::clock`. The sender API moves
+to M7: a polled sender would only wrap the same blocking loop.
+|Blinky prints "tick" on the ST-LINK virtual COM port. *Done* (builds for both
+boards with no warnings; BRR 365 and 278 for 42 and 32 MHz PCLK1 checked in the
+ELF; host tests for timeouts and line errors; not yet run on hardware).
 
 |M7
 |Interrupt-driven async
 |hal, stm32hal
 |cib `interrupt::manager` with a vector table generated from it (`cib::top`
-keeps its nexus private, so ISRs cannot reach a manager without this); senders
-completed from IRQs for USART and the buses. SysTick moves onto the manager.
+keeps its nexus private, so ISRs cannot reach a manager without this); the
+sender API for serial and the buses, completed from IRQs. SysTick moves onto the manager.
 |USART transfer completes without polling, tested on host and hardware.
 
 |M8

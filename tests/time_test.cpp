@@ -1,4 +1,4 @@
-// clock_base::delay on a mock clock that advances 1 ms per now() call.
+// clock_base::delay and deadline on a mock clock that advances 1 ms per now() call.
 #include <hal/time.hpp>
 
 #include <boost/ut.hpp>
@@ -44,5 +44,12 @@ auto main() -> int {
     now_calls = 0;
     mock_clock{}.delay(0 * ms);
     expect(now_calls == 2_i);
+  };
+
+  "deadline turns true once the time has passed"_test = [] {
+    mock_ms            = UINT32_MAX - 1; // across the wrap
+    auto const expired = mock_clock{}.deadline(2 * ms); // start: max-1
+    expect(not expired()); // max: 1 ms
+    expect(expired());     // 0: 2 ms
   };
 }

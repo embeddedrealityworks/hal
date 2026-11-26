@@ -44,6 +44,17 @@ struct pin : hal::pin_base {
 Failures are `hal::Error`, returned as `hal::result<T>` (`std::expected`).
 Frequencies are mp-units quantities (`hal/units.hpp`).
 
+Blocking calls take a timeout on the platform clock: `clock_base::deadline(d)`
+returns a callable that turns true once `d` has passed. `hal::serial_base<Clock>`
+(`hal/serial.hpp`) builds `write(range, timeout)` and `read(span, timeout)` from
+three port primitives, `try_put`, `flushed` and `try_get`:
+
+[source, cpp]
+----
+constexpr hal::usart<mcu::usart2> vcp{}; // stm32hal, 115200 8N1
+if (not vcp.write(std::string_view{"tick\r\n"}, 10 * ms)) { /* Error::timeout */ }
+----
+
 === Logging
 
 hal and the platforms log with cib's macros (`CIB_INFO`, `CIB_FATAL`...), which
@@ -58,6 +69,10 @@ using swo = hal::swo<>; // 2 MHz from HCLK
 template <> inline auto logging::config<> = hal::log::config{swo::iterator{}};
 template <> inline auto stdx::panic_handler<> = hal::log::trap{};
 ----
+
+The superproject blinky uses cib's binary logger instead,
+`logging::binary::config{swo{}}`: strings stay in the source and a generated
+catalog (`strings.json`), the image sends only their IDs.
 
 === Host tests
 
