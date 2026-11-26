@@ -126,11 +126,15 @@ Timeouts move to M6, their first user.
 OS clock) and a trap `stdx::panic_handler` for `CIB_FATAL`; SWO output in
 `stm32hal` (ITM stimulus port 0, TPIU prescaler from HCLK at compile time,
 `DEMCR.TRCENA`, `DBGMCU` `TRACE_IOEN`); TPIU and byte-wide ITM port in the
-`stm32` core headers. Fix cib's `-Wunused-template` in `log/log.hpp`.
+`stm32` core headers. cib's `log/log.hpp` trips Clang's `-Wunused-template`
+(static function templates): `hal_dep` passes `-Wno-unused-template` until
+upstream drops the `static`.
 |Blinky logs "tick" over SWO on both boards; superproject warning-free with
 LLVM. Cortex-M0/M0+ parts (no ITM) log over USART from M6 or RTT later. *Done*
 (builds for both boards with no warnings; TPIU prescaler and byte stores to ITM
-port 0 checked in the ELF; not yet read from a probe).
+port 0 checked in the ELF; not yet read from a probe). Blinky now uses cib's
+binary logger with a string catalog generated in meson (`src/meson.build`, the
+port of `cmake/string_catalog.cmake`): only IDs reach the image.
 
 |M6
 |Serial

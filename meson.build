@@ -37,8 +37,11 @@ mpunits_sub = subproject(
 mpunits_dep = mpunits_sub.get_variable('mp_dep')
 
 hal_inc = include_directories('include')
+# shortcut: cib's log/log.hpp declares static function templates, so Clang
+# warns -Wunused-template in every TU that logs; drop this once upstream fixes it.
 hal_dep = declare_dependency(
     include_directories: hal_inc,
+    compile_args: cpp.get_supported_arguments('-Wno-unused-template'),
     dependencies: [cib_dep, groov_dep, mpunits_dep],
 )
 
