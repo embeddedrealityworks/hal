@@ -1,8 +1,10 @@
 == Status
 
-Redesign in progress, see <<Roadmap>>. M0 (foundations) is done: the old
-headers are removed, and `hal::error`/`result`, `output_pin` and `pin_base`
-are in place with a host test.
+Redesign in progress, see <<Roadmap>>. M0 to M3 are done: `hal::Error` and
+`result`, the GPIO interface (`input_pin`, `output_pin`, `pin_base`) with a host
+test, and in `stm32hal` the board pipeline, the clock tree through
+`hal::system` and `hal::pin` for F1 and v2 ports. The superproject blinky builds
+for NUCLEO-F103RB and NUCLEO-F411RE; nothing has run on hardware yet.
 
-Platform projects (`stm32hal`) and `devices` still use the removed headers and
-do not build against this version until their milestones port them.
+`devices` and the other `stm32hal` peripherals (USART, I2C, SPI, CAN) still use
+the removed headers until M5, M7 and M8 port them.

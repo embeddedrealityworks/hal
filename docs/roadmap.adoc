@@ -74,7 +74,7 @@ part/clock headers (`stm32`) and the linker script (`stm32hal`).
 |Foundations
 |hal
 |Delete the old headers (gpio, i2c, spi, usart, can, device, reg_bus, sender,
-error). CRTP base + concept pattern (`output_pin`, `pin_base`), `hal::error`,
+error). CRTP base + concept pattern (`output_pin`, `pin_base`), `hal::Error`,
 host tests with ut and groov's test bus. *Done.*
 |A sample interface and a mock implementation pass host tests; builds
 warning-free with LLVM, GNU result logged in <<Toolchains>>.
@@ -103,7 +103,9 @@ the component that uses them. *Done* (SYSCLK, HCLK, PCLK1/2 match both
 |hal, stm32hal
 |`input_pin`; F1 (CRL/CRH) and v2 (MODER) implementations of the M0
 `pin_base`.
-|*Superproject blinky* (busy-wait delay) runs on both Nucleo boards.
+|*Superproject blinky* (busy-wait delay) runs on both Nucleo boards. *Done*
+(builds for both boards; `output_pin` uses `driven()`, ODR, so open-drain pins
+toggle; not yet run on hardware).
 
 |M4
 |Time

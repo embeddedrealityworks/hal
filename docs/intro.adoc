@@ -25,22 +25,23 @@ argument):
 template <typename T>
 concept output_pin = requires(T const &p, bool high) {
   { p.write(high) } -> std::same_as<void>;
-  { p.read() } -> std::same_as<bool>;
+  { p.driven() } -> std::same_as<bool>;
 };
 
 struct pin_base {
-  void toggle(this output_pin auto const &self) { self.write(!self.read()); }
+  void toggle(this output_pin auto const &self) { self.write(!self.driven()); }
 };
 
 // platform project
 template <auto Port, unsigned N>
 struct pin : hal::pin_base {
   void write(bool high) const;
-  bool read() const;
+  bool driven() const;
+  bool read() const; // input_pin
 };
 ----
 
-Failures are `hal::error`, returned as `hal::result<T>` (`std::expected`).
+Failures are `hal::Error`, returned as `hal::result<T>` (`std::expected`).
 Frequencies are mp-units quantities (`hal/units.hpp`).
 
 === Host tests
