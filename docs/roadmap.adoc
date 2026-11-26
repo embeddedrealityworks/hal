@@ -162,7 +162,14 @@ and priority checked in the ELF). Not yet run on hardware.
 |I2C and SPI
 |hal, stm32hal
 |Bus interfaces and controller implementations (I2C v1, SPI CR1.DFF first).
-|Loopback or a known chip answers on both boards.
+|Loopback or a known chip answers on both boards. *Done* in code: `hal::i2c_bus`
+and `hal::spi_bus` (one `transfer` primitive each, timeouts on `hal::clock`)
+with `i2c_base` (`write`, `read`, `write_read`, `probe`, `read_reg`,
+`write_reg`) and `spi_base`; I2C v1 and SPI v1 ported from the old code; blinky
+reports an I2C1 scan and an SPI2 loopback on the VCP at start. CCR, TRISE and
+BR checked in the ELF; host tests for the bases. Interrupt-driven bus senders
+wait for a driver that needs them. Not yet run on hardware (needs `i2c1` and
+`spi2` in the boards' `.ioc`).
 
 |M9
 |Devices

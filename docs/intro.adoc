@@ -55,6 +55,10 @@ constexpr hal::usart<mcu::usart2> vcp{}; // stm32hal, 115200 8N1
 if (not vcp.write(std::string_view{"tick\r\n"}, 10 * ms)) { /* Error::timeout */ }
 ----
 
+I2C and SPI follow the same pattern: the platform bus implements
+`transfer(...)` with a timeout, and `i2c_base` / `spi_base` add the rest, such
+as `bus.read_reg(addr, reg, 10 * ms)` and `bus.probe(addr, 2 * ms)`.
+
 A port with a transmit interrupt adds `tx_irq(bool)` and a `tx_trigger` name,
 and calls `on_tx_irq()` from its ISR flow; `async_write(bytes)` is then a
 sender (cpp-baremetal-senders-and-receivers) that completes in that ISR:

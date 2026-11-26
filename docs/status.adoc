@@ -1,6 +1,6 @@
 == Status
 
-Redesign in progress, see <<roadmap>>. M0 to M7 are done: `hal::Error` and
+Redesign in progress, see <<roadmap>>. M0 to M8 are done: `hal::Error` and
 `result`, the GPIO interface (`input_pin`, `output_pin`, `pin_base`) with a host
 test, and in `stm32hal` the board pipeline, the clock tree through
 `hal::system` and `hal::pin` for F1 and v2 ports, and `hal::clock` (SysTick) with
@@ -8,9 +8,10 @@ test, and in `stm32hal` the board pipeline, the clock tree through
 binary logger to SWO (`hal::swo`), and polled serial: `hal::serial_base` with
 timeouts and `hal::usart` for USART v1, interrupts through cib's
 `interrupt::manager` (`hal::interrupts`, which generates the vector table) and
-`async_write`, a sender completed from the USART interrupt. The superproject
+`async_write`, a sender completed from the USART interrupt, and polled I2C
+and SPI controllers (`hal::i2c`, `hal::spi`) with timeouts. The superproject
 blinky builds for NUCLEO-F103RB and NUCLEO-F411RE; its polled M6 version ran on
 NUCLEO-F103RB (LED and VCP output).
 
-`devices` and the other `stm32hal` peripherals (I2C, SPI, CAN) still use the
-removed headers until M8 and M9 port them.
+`devices` and bxCAN in `stm32hal` still use the removed headers until M9 and
+M11 port them.
