@@ -22,8 +22,8 @@ meson setup build-gnu  --cross-file cross/toolchain-gnu.txt --cross-file cross/n
 
 === Size comparison
 
-Superproject blinky (`src/main.cpp`, M3: `cib::top`, `hal::system`, one
-`hal::pin` toggled with a busy-wait delay), `-Os`, LTO, stripped, superproject
+Superproject blinky (`src/main.cpp`, M4: `cib::top`, `hal::system`,
+`hal::clock` (SysTick), one `hal::pin` toggled every 500 ms), `-Os`, LTO, stripped, superproject
 board files `cross/nucleo-*.ini`. Sizes in bytes from `size`.
 
 [cols="2,1,1,1,1,1,1"]
@@ -31,12 +31,12 @@ board files `cross/nucleo-*.ini`. Sizes in bytes from `size`.
 .2+|Board 3+|LLVM 23.1 3+|GNU 15
 |text |data |bss |text |data |bss
 
-|NUCLEO-F411RE |1368 |0 |0 3+|not built, see quirk 1
-|NUCLEO-F103RB |1084 |0 |0 3+|not built, see quirk 1
+|NUCLEO-F411RE |1408 |0 |4 3+|not built, see quirk 1
+|NUCLEO-F103RB |1124 |0 |4 3+|not built, see quirk 1
 |===
 
 The old-API blinky (GPIO and polled USART, commit `72f8f16`) was 1928 and 1604
-bytes.
+bytes; the M3 busy-wait blinky 1368 and 1084.
 
 Empty image (`stm32hal/examples/empty.cpp`: startup, `cib::top` with `hal::system`, vector
 tables), same flags:
@@ -51,7 +51,7 @@ tables), same flags:
 |===
 
 Measured 2026-11-26. Re-measure at each milestone that changes the blinky
-(M4, M5).
+(M5).
 
 === GNU quirks
 

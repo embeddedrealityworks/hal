@@ -1,3 +1,4 @@
+[#roadmap]
 == Roadmap
 
 *Goal:* a portable HAL designed from scratch, where `hal` holds only interfaces,
@@ -56,7 +57,8 @@ Applications run through `cib::top` with the platform's `hal::system`
 component, which applies the clock tree in `cib::EarlyRuntimeInit`. Components
 initialise in `cib::RuntimeInit`; a peripheral's init enables its own clock
 (an enable step per peripheral would be added twice when two pins share a port,
-which cib flows reject). Interrupts go through cib `interrupt::manager`, logging
+which cib flows reject). Interrupts go through cib `interrupt::manager` from
+M6 on, logging
 through cib `log`. Asynchronous transfers are senders from
 cpp-baremetal-senders-and-receivers.
 
@@ -110,8 +112,12 @@ toggle; not yet run on hardware).
 |M4
 |Time
 |hal, stm32hal
-|SysTick tick service through cib `interrupt::manager`, `delay`, timeouts.
-|*Blinky with a real delay*; the busy-wait shortcut is gone.
+|`hal::monotonic_clock` and `clock_base::delay`; `hal::clock` as a cib
+component starting SysTick at 1 kHz after the clock tree; a plain `_systick`
+handler counts milliseconds.
+|*Blinky with a real delay*; the busy-wait shortcut is gone. *Done* (builds
+for both boards; SysTick vector checked in the ELF; not yet run on hardware).
+Timeouts move to M5, their first user.
 
 |M5
 |Serial
@@ -122,7 +128,9 @@ toggle; not yet run on hardware).
 |M6
 |Interrupt-driven async
 |hal, stm32hal
-|Senders completed from IRQs for USART and the buses.
+|cib `interrupt::manager` with a vector table generated from it (`cib::top`
+keeps its nexus private, so ISRs cannot reach a manager without this); senders
+completed from IRQs for USART and the buses. SysTick moves onto the manager.
 |USART transfer completes without polling, tested on host and hardware.
 
 |M7
