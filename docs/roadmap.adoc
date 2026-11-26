@@ -58,7 +58,7 @@ component, which applies the clock tree in `cib::EarlyRuntimeInit`. Components
 initialise in `cib::RuntimeInit`; a peripheral's init enables its own clock
 (an enable step per peripheral would be added twice when two pins share a port,
 which cib flows reject). Interrupts go through cib `interrupt::manager` from
-M6 on, logging
+M7 on, logging
 through cib `log`. Asynchronous transfers are senders from
 cpp-baremetal-senders-and-receivers.
 
@@ -117,15 +117,29 @@ component starting SysTick at 1 kHz after the clock tree; a plain `_systick`
 handler counts milliseconds.
 |*Blinky with a real delay*; the busy-wait shortcut is gone. *Done* (builds
 for both boards; SysTick vector checked in the ELF; not yet run on hardware).
-Timeouts move to M5, their first user.
+Timeouts move to M6, their first user.
 
 |M5
-|Serial
-|hal, stm32hal
-|USART interface; polled implementation, then sender API.
-|Blinky prints "tick" on the ST-LINK virtual COM port.
+|Logging
+|hal, stm32hal, stm32
+|cib logging backend in `hal` (fmt, no `std::chrono`: cib's `log_fmt` needs an
+OS clock) and a trap `stdx::panic_handler` for `CIB_FATAL`; SWO output in
+`stm32hal` (ITM stimulus port 0, TPIU prescaler from HCLK at compile time,
+`DEMCR.TRCENA`, `DBGMCU` `TRACE_IOEN`); TPIU and byte-wide ITM port in the
+`stm32` core headers. Fix cib's `-Wunused-template` in `log/log.hpp`.
+|Blinky logs "tick" over SWO on both boards; superproject warning-free with
+LLVM. Cortex-M0/M0+ parts (no ITM) log over USART from M6 or RTT later. *Done*
+(builds for both boards with no warnings; TPIU prescaler and byte stores to ITM
+port 0 checked in the ELF; not yet read from a probe).
 
 |M6
+|Serial
+|hal, stm32hal
+|USART interface; polled implementation, then sender API; timeouts on
+`hal::clock`.
+|Blinky prints "tick" on the ST-LINK virtual COM port.
+
+|M7
 |Interrupt-driven async
 |hal, stm32hal
 |cib `interrupt::manager` with a vector table generated from it (`cib::top`
@@ -133,26 +147,26 @@ keeps its nexus private, so ISRs cannot reach a manager without this); senders
 completed from IRQs for USART and the buses. SysTick moves onto the manager.
 |USART transfer completes without polling, tested on host and hardware.
 
-|M7
+|M8
 |I2C and SPI
 |hal, stm32hal
 |Bus interfaces and controller implementations (I2C v1, SPI CR1.DFF first).
 |Loopback or a known chip answers on both boards.
 
-|M8
+|M9
 |Devices
 |devices
 |groov bus over I2C/SPI for device registers; MCP23017 first.
 |MCP23017 pin toggles through a groov write on hardware.
 
-|M9
+|M10
 |picohal
 |picohal, RP2040 registers
 |RP2040 groov register definitions, cross file, linker script, boot2,
 GPIO and time.
 |Superproject blinky runs on a Pico unchanged.
 
-|M10
+|M11
 |Later
 |hal, platforms
 |DMA, CAN/FDCAN, ADC, timers/PWM.
@@ -175,13 +189,14 @@ digraph roadmap {
     M2 [label="M2\nClock + init flows"];
     M3 [label="M3\nGPIO"];
     M4 [label="M4\nTime"];
-    M5 [label="M5\nSerial"];
-    M6 [label="M6\nIRQ async"];
-    M7 [label="M7\nI2C + SPI"];
+    M5 [label="M5\nLogging (SWO)"];
+    M6 [label="M6\nSerial"];
+    M7 [label="M7\nIRQ async"];
+    M8 [label="M8\nI2C + SPI"];
   }
-  subgraph cluster_dev    { label="devices";  M8 [label="M8\nDevices"]; }
-  subgraph cluster_pico   { label="picohal";  M9 [label="M9\npicohal"]; }
-  M10 [label="M10\nDMA, CAN, ADC, PWM", style="rounded,dashed"];
+  subgraph cluster_dev    { label="devices";  M9 [label="M9\nDevices"]; }
+  subgraph cluster_pico   { label="picohal";  M10 [label="M10\npicohal"]; }
+  M11 [label="M11\nDMA, CAN, ADC, PWM", style="rounded,dashed"];
 
   blinky  [label="Blinky\n(busy-wait)", shape=doubleoctagon];
   blinky2 [label="Blinky\n(SysTick delay)", shape=doubleoctagon];
@@ -189,12 +204,13 @@ digraph roadmap {
   M0 -> M2; M1 -> M2;
   M2 -> M3; M2 -> M4;
   M3 -> blinky; M4 -> blinky2;
-  M3 -> M5; M4 -> M5;
-  M4 -> M6; M5 -> M6;
-  M3 -> M7; M6 -> M7;
-  M7 -> M8;
-  M0 -> M9; M3 -> M9; M4 -> M9;
-  M9 -> blinky2 [style=dashed, label="Pico"];
-  M6 -> M10;
+  M2 -> M5;
+  M3 -> M6; M4 -> M6; M5 -> M6;
+  M4 -> M7; M6 -> M7;
+  M3 -> M8; M7 -> M8;
+  M8 -> M9;
+  M0 -> M10; M3 -> M10; M4 -> M10;
+  M10 -> blinky2 [style=dashed, label="Pico"];
+  M7 -> M11;
 }
 ....

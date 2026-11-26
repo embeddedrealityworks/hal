@@ -44,6 +44,21 @@ struct pin : hal::pin_base {
 Failures are `hal::Error`, returned as `hal::result<T>` (`std::expected`).
 Frequencies are mp-units quantities (`hal/units.hpp`).
 
+=== Logging
+
+hal and the platforms log with cib's macros (`CIB_INFO`, `CIB_FATAL`...), which
+cost nothing until the application picks a backend. `hal::log::config` writes
+`LEVEL [module]: message` lines to the platform's output (stm32hal:
+`hal::swo<>::iterator`); `hal::log::trap` stops `CIB_FATAL` and `CIB_ASSERT`
+after the message is out:
+
+[source, cpp]
+----
+using swo = hal::swo<>; // 2 MHz from HCLK
+template <> inline auto logging::config<> = hal::log::config{swo::iterator{}};
+template <> inline auto stdx::panic_handler<> = hal::log::trap{};
+----
+
 === Host tests
 
 Platform registers are groov groups. Tests swap a group's bus for groov's test
