@@ -55,6 +55,15 @@ constexpr hal::usart<mcu::usart2> vcp{}; // stm32hal, 115200 8N1
 if (not vcp.write(std::string_view{"tick\r\n"}, 10 * ms)) { /* Error::timeout */ }
 ----
 
+A port with a transmit interrupt adds `tx_irq(bool)` and a `tx_trigger` name,
+and calls `on_tx_irq()` from its ISR flow; `async_write(bytes)` is then a
+sender (cpp-baremetal-senders-and-receivers) that completes in that ISR:
+
+[source, cpp]
+----
+async::start_detached(vcp.async_write(tick_text) | async::then([] { /* sent */ }));
+----
+
 === Logging
 
 hal and the platforms log with cib's macros (`CIB_INFO`, `CIB_FATAL`...), which

@@ -11,15 +11,26 @@
 //     auto try_get() const -> hal::result<std::optional<std::uint8_t>>;
 //   };
 //   auto r = vcp.write(std::string_view{"tick\r\n"}, 10 * ms);
+//
+// A port with a transmit interrupt also implements tx_irq(bool) and names an
+// async trigger (tx_trigger); its ISR flow calls on_tx_irq(). It then gets
+// async_write(), a sender that completes from that interrupt.
 #include <hal/error.hpp>
 #include <hal/time.hpp>
 #include <hal/units.hpp>
+
+#include <async/just_result_of.hpp>
+#include <async/schedulers/trigger_manager.hpp>
+#include <async/schedulers/trigger_scheduler.hpp>
+#include <async/when_all.hpp>
+#include <stdx/ct_string.hpp>
 
 #include <concepts>
 #include <cstdint>
 #include <optional>
 #include <ranges>
 #include <span>
+#include <type_traits>
 
 namespace erworks::hal {
 
@@ -33,6 +44,19 @@ concept serial_port = requires(T const &p, std::uint8_t b) {
   { p.flushed() } -> std::same_as<bool>;
   { p.try_get() } -> std::same_as<result<std::optional<std::uint8_t>>>;
 };
+
+template <typename T>
+concept irq_serial_port = serial_port<T> and requires(T const &p) {
+  p.tx_irq(true);
+  T::tx_trigger;
+};
+
+namespace detail {
+  // The bytes an async_write still has to send, per port: by trigger name,
+  // as the ISR may see the port as its IP base type.
+  template <stdx::ct_string Trigger>
+  inline std::span<std::uint8_t const> tx_pending{};
+} // namespace detail
 
 template <monotonic_clock Clock>
 struct serial_base {
@@ -77,6 +101,32 @@ struct serial_base {
       }
     }
     return {};
+  }
+
+  // Completes, in the port's ISR, once the last byte is in the transmitter
+  // (not yet on the line). One write at a time; tx must outlive it.
+  [[nodiscard]] auto async_write(this irq_serial_port auto const &self,
+                                 std::span<std::uint8_t const> tx) {
+    using port = std::remove_cvref_t<decltype(self)>;
+    // when_all starts in order: the trigger waits before the IRQ can fire.
+    return async::when_all(
+      async::trigger_scheduler<port::tx_trigger>{}.schedule(),
+      async::just_result_of([tx, self] {
+        detail::tx_pending<port::tx_trigger> = tx;
+        self.tx_irq(true);
+      }));
+  }
+
+  // The transmit-empty interrupt: the next byte, or the end of the write.
+  void on_tx_irq(this irq_serial_port auto const &self) {
+    using port    = std::remove_cvref_t<decltype(self)>;
+    auto &pending = detail::tx_pending<port::tx_trigger>;
+    if (pending.empty()) {
+      self.tx_irq(false);
+      async::run_triggers<port::tx_trigger>();
+    } else if (self.try_put(pending.front())) {
+      pending = pending.subspan(1);
+    }
   }
 };
 
