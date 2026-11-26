@@ -1,22 +1,8 @@
 == Status
 
-[cols="2,3,3"]
-|===
-|Peripheral |Implemented for |Notes
+Redesign in progress, see <<Roadmap>>. M0 (foundations) is done: the old
+headers are removed, and `hal::error`/`result`, `output_pin` and `pin_base`
+are in place with a host test.
 
-|GPIO |CRL/CRH (F1), MODER (F2, F4 and later) |plain calls, not senders
-|USART |SR/DR/BRR (F1, F2, F4, L1) |8N1, polled; reads wait without timeout
-|I2C |SR1/SR2 (F1, F2, F4, L1) |controller, 7-bit, up to 400 kHz, polled
-|SPI |CR1.DFF (F1, F2, F4, L1) |controller, 8-bit, software chip select
-|CAN |bxCAN |CAN1 only, one accept-all filter, FIFO 0
-|===
-
-Drivers: BME280 (I2C or SPI), MCP23017.
-
-Tested on host with mock registers for STM32F103RB, STM32F411RE and
-STM32F407VG, and cross compiled for the same parts with LLVM 23. Not yet run
-on hardware.
-
-Not done: DMA and interrupts (the sender API leaves room for them), I2C v2
-(TIMINGR), SPI with FIFO, USART v2 (ISR/TDR), FDCAN, timeouts by time instead
-of a loop count (`detail::poll_limit`), pin and AF assignment from the machine file.
+Platform projects (`stm32hal`) and `devices` still use the removed headers and
+do not build against this version until their milestones port them.

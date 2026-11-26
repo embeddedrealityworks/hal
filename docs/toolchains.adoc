@@ -47,3 +47,6 @@ milestone that changes the blinky (M3, M4, M5).
   `arm-none-eabi` 15.x build there; the cross file needs no change.
 . *GCC 13 and older have no deducing `this`* (P0847). `hal/meson.build`
   rejects GCC < 14; the CRTP design depends on it.
+. *GCC warns `-Wsubobject-linkage` on groov's test bus list* (a
+  `stdx::type_map` with a lambda base, declared in a test). Host tests pass
+  `-Wno-subobject-linkage` where the compiler supports it (`tests/meson.build`).

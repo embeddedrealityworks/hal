@@ -5,18 +5,17 @@
 
 namespace erworks::hal {
 
-// What a transfer sends on a sender's error channel, and what the blocking
-// (_now) calls return in std::unexpected.
-enum class Error : std::uint8_t {
+// What a failed operation reports: a sender's error channel, or the
+// std::unexpected of a blocking call.
+enum class error : std::uint8_t {
+  timeout,     // a flag never came
   nack,        // no acknowledge from the addressed device
   bus,         // misplaced start/stop, framing or noise
-  arbitration, // lost to another controller
   overrun,     // data arrived before the last byte was read
-  timeout,     // a flag never came
-  device,      // a chip answered, but is not the one a driver expects
+  arbitration, // lost to another controller
 };
 
 template <typename T = void>
-using result = std::expected<T, Error>;
+using result = std::expected<T, error>;
 
 } // namespace erworks::hal

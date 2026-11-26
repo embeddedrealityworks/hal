@@ -9,74 +9,47 @@ hal.wrap:
 url = https://github.com/embeddedrealityworks/hal.git
 ----
 
-[source, bash]
-----
-meson subprojects download
-----
+The implementations come from a platform project (`stm32hal`, `picohal`); the
+application picks one.
 
-The peripheral implementations come from a platform project (`stm32hal`, `picohal`),
-which provides `<hal/platform/...>`; see its README for part and clock setup.
+=== Interfaces
 
-=== API
-
-Every peripheral is an empty type named by its `mcu::` instance, with its
-configuration checked at compile time against the clock tree. Transfers
-return senders; each has a blocking `_now` form that returns
-`std::expected<T, hal::Error>`.
+`include/hal` holds interfaces only, and depends on no vendor. Each interface
+is a concept naming the primitives a platform implements, and a base that
+builds the rest from them through deducing `this` (CRTP without the template
+argument):
 
 [source, cpp]
 ----
-#include <hal/platform/gpio.hpp>
-#include <hal/platform/i2c.hpp>
+// hal/gpio.hpp
+template <typename T>
+concept output_pin = requires(T const &p, bool high) {
+  { p.write(high) } -> std::same_as<void>;
+  { p.read() } -> std::same_as<bool>;
+};
 
-namespace hal = erworks::hal;
-using namespace hal::units;
+struct pin_base {
+  void toggle(this output_pin auto const &self) { self.write(!self.read()); }
+};
 
-constexpr hal::pin<mcu::gpiob, 6>                   scl{};
-constexpr hal::i2c<mcu::i2c1, {.speed = 400 * kHz}> i2c1{};
-
-scl.alternate(4, hal::Drive::open_drain); // AF4 on F4
-i2c1.init();
+// platform project
+template <auto Port, unsigned N>
+struct pin : hal::pin_base {
+  void write(bool high) const;
+  bool read() const;
+};
 ----
 
-=== Writing chip drivers
+Failures are `hal::error`, returned as `hal::result<T>` (`std::expected`).
+Frequencies are mp-units quantities (`hal/units.hpp`).
 
-The drivers themselves live in the devices project; hal gives them the bus.
+=== Host tests
 
+Platform registers are groov groups. Tests swap a group's bus for groov's test
+bus by declaring `groov::test::test_bus_list` before including groov, then
+check register values in the test store (`tests/gpio_test.cpp`).
 
-A chip's registers are a `groov::group` like the MCU's peripherals, with
-`hal::reg_bus` as the bus: it turns groov's register reads and writes into
-transfers on the chip's device (`hal::device_for<Bus, Sel>`: an
-`i2c_device` for an I2C bus and an address, an `spi_device` for an SPI bus and
-a chip select pin). `reg_bus<Dev, Proto, Order>` takes how a register is
-addressed (`reg_address`: the register byte; `spi_bit7_read`: bit 7 set to
-read) and the byte order of wider registers. A write that does not cover a
-whole register reads it first over the bus; a write naming several registers
-is one transaction each. `reg_bus::read_block` reads bursts that are not
-registers (calibration, a sample's data registers).
-
-Use `hal::read` and `hal::write` for blocking access: they keep bus errors
-(`Error::nack`...), where `groov::sync_read` and `sync_write` would drop them.
-`groov::read` and `groov::write` give the senders.
-
-Pins are configured by hand: the alternate function number on F4, the AFIO
-remap on F1 (`mcu::afio`). Peripherals do not touch their pins.
-
-=== Platforms
-
-`include/hal` does not depend on a vendor: the configs, enums and the
-concepts drivers are written against (`i2c_bus`, `spi_bus`, `serial`,
-`can_bus`, `output_pin`), senders and errors, `i2c_device`/`spi_device`,
-and `reg_bus`. It needs groov, the senders library and mp-units only.
-
-A platform project implements the peripherals for one vendor, from groov
-register definitions of its parts, under `<hal/platform/...>`: `hal::pin`,
-`hal::i2c`, `hal::spi`, `hal::usart` and `hal::can`, taking the instance and
-the config from `include/hal`, with `init()`, and meeting the concepts. The
-application picks one platform project. Application code written against
-those names and drivers moves with it; pin functions and instance names are
-the part's.
-
-To add a vendor: a project with register definitions as groov groups (an
-`mcu::` namespace with one group per instance), the headers above, and a
-dependency exporting them together with `hal_dep`.
+[source, bash]
+----
+meson setup build && meson test -C build
+----
