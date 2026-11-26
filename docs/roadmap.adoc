@@ -74,8 +74,8 @@ part/clock headers (`stm32`) and the linker script (`stm32hal`).
 |Delete the old headers (gpio, i2c, spi, usart, can, device, reg_bus, sender,
 error). CRTP base + concept pattern, `hal::error`, host tests with ut and a
 groov mock bus.
-|A sample interface and a mock implementation pass host tests; GCC 14+ and
-LLVM build.
+|A sample interface and a mock implementation pass host tests; builds
+warning-free with LLVM, GNU result logged in <<Toolchains>>.
 
 |M1
 |Board pipeline
