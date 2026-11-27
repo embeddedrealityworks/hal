@@ -167,8 +167,10 @@ and `hal::spi_bus` (one `transfer` primitive each, timeouts on `hal::clock`)
 with `i2c_base` (`write`, `read`, `write_read`, `probe`, `read_reg`,
 `write_reg`) and `spi_base`; I2C v1 and SPI v1 ported from the old code; blinky
 reports an I2C1 scan and an SPI2 loopback on the VCP at start. CCR, TRISE and
-BR checked in the ELF; host tests for the bases. Interrupt-driven bus senders
-wait for a driver that needs them. I2C ran on hardware: an SSD1306 answered at
+BR checked in the ELF; host tests for the bases. `i2c_base::async_write`
+completes from the I2C v1 event and error interrupts (host-tested; the vector
+entries checked in the ELF, ran on the F103RB); interrupt-driven SPI waits for a driver that
+needs it. I2C ran on hardware: an SSD1306 answered at
 0x3C and lit up. The SPI2 loopback has not been tried.
 
 |M9
@@ -180,21 +182,49 @@ hardware at hand), MCP23017 next.
 *Done* in code: `hal::device::ssd1306<I2c, Address>` in `devices`, its commands
 a groov group on a command bus (the address is the opcode; flag commands OR
 their value into it), `init()`, a frame buffer with 5x7 text and `show()`;
-host test of the bytes on the wire; blinky shows text and inverts the screen
-with the LED.
-Not yet run on hardware.
+host test of the bytes on the wire; `async_show()` sends the frame from the
+bus interrupts. Blinky shows text, inverts the screen with the LED and
+redraws a toggle count with `async_show`. Text and inversion ran on the
+F103RB at 100 and 400 kHz, `async_show` too (400 kHz).
 
 |M10
+|ADC and DAC
+|hal, stm32hal, devices
+|One converter API for on-chip and I2C/SPI converters: `hal::adc_device`
+(`convert`) and `hal::dac_device` (`write`) with `adc_base`/`dac_base`
+adding millivolt scaling; stm32 ADC v1 (F1, F2/F4) and DAC v1; MCP4822 SPI
+DAC in `devices`.
+|The ADC reads back the MCP4822 output on both boards; the on-chip DAC
+host-tested (no board with one yet; STM32F3-Discovery later). *Done* in code:
+host tests for the bases, the ADC (F103, F411 configurations) and DAC (F303)
+on mock registers, the MCP4822 words; blinky steps the MCP4822 and prints
+the ADC reading. Not yet run on hardware.
+
+|M11
+|DMA
+|hal, stm32hal
+|`hal::dma_channel` with an async transfer completed from the TC interrupt;
+DMA v1 (F1/F3 channels) and v2 (F4 streams). First users: ADC scan, SPI
+write.
+|A DMA ADC scan matches single conversions on both boards.
+
+|M12
+|CAN
+|hal, stm32hal
+|`hal::can_bus` (frames, `send`/`receive`), bxCAN ported from the old code.
+|A frame comes back in silent loopback on the F103.
+
+|M13
 |picohal
 |picohal, RP2040 registers
 |RP2040 groov register definitions, cross file, linker script, boot2,
 GPIO and time.
 |Superproject blinky runs on a Pico unchanged.
 
-|M11
+|M14
 |Later
 |hal, platforms
-|DMA, CAN/FDCAN, ADC, timers/PWM.
+|FDCAN, timers/PWM, newer ADC/I2C/SPI IPs (F3, G4...).
 |Not planned yet.
 |===
 
@@ -220,8 +250,13 @@ digraph roadmap {
     M8 [label="M8\nI2C + SPI"];
   }
   subgraph cluster_dev    { label="devices";  M9 [label="M9\nDevices"]; }
-  subgraph cluster_pico   { label="picohal";  M10 [label="M10\npicohal"]; }
-  M11 [label="M11\nDMA, CAN, ADC, PWM", style="rounded,dashed"];
+  subgraph cluster_conv   { label="hal + stm32hal + devices";
+    M10 [label="M10\nADC + DAC"];
+    M11 [label="M11\nDMA"];
+    M12 [label="M12\nCAN"];
+  }
+  subgraph cluster_pico   { label="picohal";  M13 [label="M13\npicohal"]; }
+  M14 [label="M14\nFDCAN, PWM, newer IPs", style="rounded,dashed"];
 
   blinky  [label="Blinky\n(busy-wait)", shape=doubleoctagon];
   blinky2 [label="Blinky\n(SysTick delay)", shape=doubleoctagon];
@@ -234,8 +269,11 @@ digraph roadmap {
   M4 -> M7; M6 -> M7;
   M3 -> M8; M7 -> M8;
   M8 -> M9;
-  M0 -> M10; M3 -> M10; M4 -> M10;
-  M10 -> blinky2 [style=dashed, label="Pico"];
-  M7 -> M11;
+  M8 -> M10; M9 -> M10;
+  M7 -> M11; M10 -> M11;
+  M4 -> M12;
+  M0 -> M13; M3 -> M13; M4 -> M13;
+  M13 -> blinky2 [style=dashed, label="Pico"];
+  M11 -> M14; M12 -> M14;
 }
 ....

@@ -68,6 +68,26 @@ sender (cpp-baremetal-senders-and-receivers) that completes in that ISR:
 async::start_detached(vcp.async_write(tick_text) | async::then([] { /* sent */ }));
 ----
 
+An I2C bus with interrupts adds `begin_write(addr, bytes)`, which starts a
+write its ISRs end with `complete_write(result)`, and a `tx_trigger`; its
+`async_write(addr, bytes)` sender then completes after the STOP, with the bus
+error (`Error::nack`...) on the error channel.
+
+=== Converters
+
+ADCs and DACs have one API whether on-chip or a chip on a bus. A converter
+implements `convert(channel, timeout)` (ADC) or `write(channel, code,
+timeout)` (DAC) and names `bits` and `full_scale`; `adc_base` and `dac_base`
+add millivolts:
+
+[source, cpp]
+----
+using adc1 = hal::adc<mcu::adc1>;                                   // stm32hal
+using dac  = hal::device::mcp4822<hal::spi<mcu::spi2>, dac_cs>;     // devices
+auto r = dac{}.write_millivolts(0, 1000 * mV, 1 * ms);
+auto v = adc1{}.read_millivolts(0, 2 * ms); // hal::result<hal::millivolts>
+----
+
 === Logging
 
 hal and the platforms log with cib's macros (`CIB_INFO`, `CIB_FATAL`...), which

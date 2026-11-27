@@ -14,5 +14,7 @@ the first device, the SSD1306 OLED, with its commands as a groov group. The supe
 blinky builds for NUCLEO-F103RB and NUCLEO-F411RE; its polled M6 version ran on
 NUCLEO-F103RB (LED and VCP output).
 
-bxCAN in `stm32hal` and the MCP23017 start in `devices` still wait for their
-port (M11, and the next device).
+M10 is done in code: one converter API (`hal::adc_device`,
+`hal::dac_device`) for the stm32 ADC v1 and DAC v1 and the MCP4822 SPI DAC,
+with host tests; not yet run on hardware. DMA (M11) and bxCAN (M12) are next;
+the MCP23017 start in `devices` still waits for its port.

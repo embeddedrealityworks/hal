@@ -2,6 +2,8 @@
 #include <hal/i2c.hpp>
 #include <hal/spi.hpp>
 
+#include <async/start_detached.hpp>
+#include <async/then.hpp>
 #include <boost/ut.hpp>
 
 #include <cstdint>
@@ -42,7 +44,19 @@ struct mock_spi : hal::spi_base {
   }
 };
 
+// The ISRs are played by the test: begin_write only records.
+std::span<std::uint8_t const> begun;
+struct irq_i2c : mock_i2c {
+  static constexpr auto tx_trigger = stdx::ct_string{"mock_i2c_tx"};
+  static void begin_write(std::uint8_t addr, std::span<std::uint8_t const> tx) {
+    last.addr = addr;
+    begun     = tx;
+  }
+};
+
 static_assert(hal::i2c_bus<mock_i2c>);
+static_assert(not hal::irq_i2c_bus<mock_i2c>);
+static_assert(hal::irq_i2c_bus<irq_i2c>);
 static_assert(hal::spi_bus<mock_spi>);
 } // namespace
 
@@ -74,6 +88,28 @@ auto main() -> int {
     auto const v = mock_i2c{}.read_reg(0x48, 0x0F, 10 * ms);
     expect(not v and v.error() == hal::Error::nack);
     outcome = {};
+  };
+
+  "async_write completes from the interrupt"_test = [] {
+    std::array<std::uint8_t, 3> const tx{0x40, 1, 2};
+    bool                              done = false;
+    auto const started = async::start_detached(
+      irq_i2c{}.async_write(0x3C, tx) | async::then([&] { done = true; }));
+    expect(static_cast<bool>(started));
+    expect(last.addr == 0x3C and begun.data() == tx.data() and not done);
+    irq_i2c{}.complete_write({});
+    expect(done);
+  };
+
+  "async_write passes the bus error on"_test = [] {
+    std::array<std::uint8_t, 1> const tx{0};
+    hal::Error                        got{};
+    auto const started = async::start_detached(
+      irq_i2c{}.async_write(0x3C, tx) |
+      async::upon_error([&](hal::Error e) { got = e; }));
+    expect(static_cast<bool>(started));
+    irq_i2c{}.complete_write(std::unexpected(hal::Error::nack));
+    expect(got == hal::Error::nack);
   };
 
   "spi read sends nothing, reads all"_test = [] {
