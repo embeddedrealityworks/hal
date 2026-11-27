@@ -179,8 +179,9 @@ hardware at hand), MCP23017 next.
 |The SSD1306 shows a pattern and inverts through a groov write on hardware.
 *Done* in code: `hal::device::ssd1306<I2c, Address>` in `devices`, its commands
 a groov group on a command bus (the address is the opcode; flag commands OR
-their value into it), `init()`, a frame buffer and `show()`; host test of the
-bytes on the wire; blinky draws a pattern and inverts the screen with the LED.
+their value into it), `init()`, a frame buffer with 5x7 text and `show()`;
+host test of the bytes on the wire; blinky shows text and inverts the screen
+with the LED.
 Not yet run on hardware.
 
 |M10
