@@ -198,9 +198,20 @@ DAC in `devices`.
 host-tested (no board with one yet; STM32F3-Discovery later). *Done* in code:
 host tests for the bases, the ADC (F103, F411 configurations) and DAC (F303)
 on mock registers, the MCP4822 words; blinky steps the MCP4822 and prints
-the ADC reading. Not yet run on hardware.
+the ADC reading; ran on the F103 (72 MHz).
 
 |M11
+|Boards
+|superproject, stm32hal, devices
+|One test app per board (`src/<board>/main.cpp`, picked from `stm32_mcu`):
+NUCLEO-F103RB as before, NUCLEO-F411RE with the DIS03501R 480x320 ILI9488
+SPI display, STM32F3-Discovery with its on-chip DAC, LSM303AGR and I3G4250D.
+Needs I2C v2, SPI v2 and ADC v3 for the F303.
+|Each board runs its app. *Done* in code: F103 (72 MHz), F303 LEDs and DAC,
+F411 ADC and the ILI9488 ran on the boards; I2C v2, the SPI FIFO, ADC v3, the
+LSM303AGR and I3G4250D host-tested and in the F303 app, not yet on the board.
+
+|M12
 |DMA
 |hal, stm32hal
 |`hal::dma_channel` with an async transfer completed from the TC interrupt;
@@ -208,16 +219,16 @@ DMA v1 (F1/F3 channels) and v2 (F4 streams). First users: ADC scan, SPI
 write.
 |A DMA ADC scan matches single conversions on both boards.
 
-|M12
+|M13
 |CAN
 |hal, stm32hal
 |`hal::can_bus` (frames, `send`/`receive`), bxCAN ported from the old code.
 |A frame comes back in silent loopback on the F103.
 
-|M13
+|M14
 |Later
 |hal, platforms
-|FDCAN, timers/PWM, newer ADC/I2C/SPI IPs (F3, G4...).
+|FDCAN, timers/PWM, newer IPs beyond the F303 ones (G4, H7...).
 |Not planned yet.
 
 |Last
@@ -252,10 +263,11 @@ digraph roadmap {
   subgraph cluster_dev    { label="devices";  M9 [label="M9\nDevices"]; }
   subgraph cluster_conv   { label="hal + stm32hal + devices";
     M10 [label="M10\nADC + DAC"];
-    M11 [label="M11\nDMA"];
-    M12 [label="M12\nCAN"];
+    M11 [label="M11\nBoards"];
+    M12 [label="M12\nDMA"];
+    M13 [label="M13\nCAN"];
   }
-  M13 [label="M13\nFDCAN, PWM, newer IPs", style="rounded,dashed"];
+  M14 [label="M14\nFDCAN, PWM, newer IPs", style="rounded,dashed"];
   subgraph cluster_pico   { label="picohal";  pico [label="Last\npicohal"]; }
 
   blinky  [label="Blinky\n(busy-wait)", shape=doubleoctagon];
@@ -270,10 +282,11 @@ digraph roadmap {
   M3 -> M8; M7 -> M8;
   M8 -> M9;
   M8 -> M10; M9 -> M10;
-  M7 -> M11; M10 -> M11;
-  M4 -> M12;
-  M11 -> M13; M12 -> M13;
-  M13 -> pico [style=dashed, label="last"];
+  M10 -> M11;
+  M7 -> M12; M10 -> M12;
+  M4 -> M13;
+  M12 -> M14; M13 -> M14;
+  M14 -> pico [style=dashed, label="last"];
   pico -> blinky2 [style=dashed, label="Pico"];
 }
 ....

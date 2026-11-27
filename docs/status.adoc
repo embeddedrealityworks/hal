@@ -16,5 +16,11 @@ NUCLEO-F103RB (LED and VCP output).
 
 M10 is done in code: one converter API (`hal::adc_device`,
 `hal::dac_device`) for the stm32 ADC v1 and DAC v1 and the MCP4822 SPI DAC,
-with host tests; not yet run on hardware. DMA (M11) and bxCAN (M12) are next;
-the MCP23017 start in `devices` still waits for its port.
+with host tests; the MCP4822 to ADC loop ran on the F103.
+
+M11 is in progress: the superproject builds one test app per board
+(NUCLEO-F103RB, NUCLEO-F411RE, STM32F3-Discovery), and they ran on the
+boards, the F411 with the ILI9488 display. The F303's I2C v2, SPI FIFO and
+ADC v3 and its LSM303AGR and I3G4250D are host-tested and in its app, not yet
+run on the board. Then DMA (M12) and bxCAN (M13). The MCP23017 start in `devices`
+still waits for its port.
