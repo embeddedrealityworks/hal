@@ -215,17 +215,17 @@ write.
 |A frame comes back in silent loopback on the F103.
 
 |M13
-|picohal
-|picohal, RP2040 registers
-|RP2040 groov register definitions, cross file, linker script, boot2,
-GPIO and time.
-|Superproject blinky runs on a Pico unchanged.
-
-|M14
 |Later
 |hal, platforms
 |FDCAN, timers/PWM, newer ADC/I2C/SPI IPs (F3, G4...).
 |Not planned yet.
+
+|Last
+|picohal
+|picohal, RP2040 registers
+|RP2040 groov register definitions, cross file, linker script, boot2,
+GPIO and time. Outside the numbered milestones: done after all of them.
+|Superproject blinky runs on a Pico unchanged.
 |===
 
 === Dependency graph
@@ -255,8 +255,8 @@ digraph roadmap {
     M11 [label="M11\nDMA"];
     M12 [label="M12\nCAN"];
   }
-  subgraph cluster_pico   { label="picohal";  M13 [label="M13\npicohal"]; }
-  M14 [label="M14\nFDCAN, PWM, newer IPs", style="rounded,dashed"];
+  M13 [label="M13\nFDCAN, PWM, newer IPs", style="rounded,dashed"];
+  subgraph cluster_pico   { label="picohal";  pico [label="Last\npicohal"]; }
 
   blinky  [label="Blinky\n(busy-wait)", shape=doubleoctagon];
   blinky2 [label="Blinky\n(SysTick delay)", shape=doubleoctagon];
@@ -272,8 +272,8 @@ digraph roadmap {
   M8 -> M10; M9 -> M10;
   M7 -> M11; M10 -> M11;
   M4 -> M12;
-  M0 -> M13; M3 -> M13; M4 -> M13;
-  M13 -> blinky2 [style=dashed, label="Pico"];
-  M11 -> M14; M12 -> M14;
+  M11 -> M13; M12 -> M13;
+  M13 -> pico [style=dashed, label="last"];
+  pico -> blinky2 [style=dashed, label="Pico"];
 }
 ....
