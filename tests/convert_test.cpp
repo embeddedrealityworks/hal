@@ -62,6 +62,7 @@ auto main() -> int {
     code = 1; // 0.8 mV
     v    = mock_adc{}.read_millivolts(0, 2 * ms);
     expect(v.has_value() and mv(*v) == 1_u);
+    expect(mv(mock_adc{}.to_millivolts(2048)) == 1650_u); // a scan's code
   };
 
   "adc errors pass through"_test = [] {

@@ -18,9 +18,13 @@ M10 is done in code: one converter API (`hal::adc_device`,
 `hal::dac_device`) for the stm32 ADC v1 and DAC v1 and the MCP48xx/49xx SPI DACs,
 with host tests; the MCP4822 to ADC loop ran on the F103.
 
-M11 is in progress: the superproject builds one test app per board
-(NUCLEO-F103RB, NUCLEO-F411RE, STM32F3-Discovery), and they ran on the
-boards, the F411 with the ILI9488 display. The F303's I2C v2, SPI FIFO and
-ADC v3 and its LSM303AGR and I3G4250D are host-tested and in its app, not yet
-run on the board. Then DMA (M12) and bxCAN (M13). The MCP23017 start in `devices`
+M11 is done: the superproject builds one test app per board (NUCLEO-F103RB,
+NUCLEO-F411RE, STM32F3-Discovery), and they ran on the boards, the F411 with
+the ILI9488 display and the F303 with its I2C v2, SPI FIFO, ADC v3, LSM303AGR
+and I3G4250D; its VCP on USART1 waits for a board test.
+
+M12 is done in code: `hal::dma` for DMA v1 (channels) and v2 (streams),
+polled; `hal::spi` writes and `hal::adc` v1 scans through it, host-tested and
+in the F103 and F411 apps, not yet run on the boards. Then bxCAN (M13). The
+MCP23017 start in `devices`
 still waits for its port.

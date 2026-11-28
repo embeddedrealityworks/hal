@@ -40,14 +40,19 @@ struct adc_base {
   // Rounded to the nearest millivolt.
   auto read_millivolts(this adc_device auto const &self, unsigned channel,
                        milliseconds timeout) -> result<millivolts> {
+    return self.convert(channel, timeout).transform(
+      [&](std::uint16_t code) { return self.to_millivolts(code); });
+  }
+
+  // A code (from read or a scan) in millivolts, rounded.
+  auto to_millivolts(this adc_device auto const &self, std::uint16_t code)
+    -> millivolts {
     using T = std::remove_cvref_t<decltype(self)>;
-    return self.convert(channel, timeout).transform([](std::uint16_t code) {
-      constexpr std::uint64_t fs = T::full_scale.numerical_value_in(
-        mp_units::si::milli<mp_units::si::volt>);
-      auto const mv = (code * fs + (1ULL << (T::bits - 1))) >> T::bits;
-      return static_cast<std::uint32_t>(mv) *
-             mp_units::si::milli<mp_units::si::volt>;
-    });
+    constexpr std::uint64_t fs = T::full_scale.numerical_value_in(
+      mp_units::si::milli<mp_units::si::volt>);
+    auto const mv = (code * fs + (1ULL << (T::bits - 1))) >> T::bits;
+    return static_cast<std::uint32_t>(mv) *
+           mp_units::si::milli<mp_units::si::volt>;
   }
 };
 

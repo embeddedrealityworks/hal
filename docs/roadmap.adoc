@@ -207,17 +207,20 @@ the ADC reading; ran on the F103 (72 MHz).
 NUCLEO-F103RB as before, NUCLEO-F411RE with the DIS03501R 480x320 ILI9488
 SPI display, STM32F3-Discovery with its on-chip DAC, LSM303AGR and I3G4250D.
 Needs I2C v2, SPI v2 and ADC v3 for the F303.
-|Each board runs its app. *Done* in code: F103 (72 MHz), F303 LEDs and DAC,
-F411 ADC and the ILI9488 ran on the boards; I2C v2, the SPI FIFO, ADC v3, the
-LSM303AGR and I3G4250D host-tested and in the F303 app, not yet on the board.
+|Each board runs its app. *Done*: all three apps ran on their boards (F303
+with its sensors and the DAC to ADC2 loop); the F303 VCP (USART1) waits for
+its board test.
 
 |M12
 |DMA
 |hal, stm32hal
-|`hal::dma_channel` with an async transfer completed from the TC interrupt;
-DMA v1 (F1/F3 channels) and v2 (F4 streams). First users: ADC scan, SPI
-write.
-|A DMA ADC scan matches single conversions on both boards.
+|`hal::dma<G, N, Request>`, DMA v1 (F1/F3 channels) and v2 (F4 streams),
+one polled transfer at a time. Drivers take one as a parameter: `hal::spi`
+writes without a read by DMA, `hal::adc` (v1) scans up to 16 channels.
+Completion from the TC interrupt (async) waits for a user, the ILI9488 drawing
+in the background.
+|A DMA ADC scan matches single conversions on the F103 and F411; the F411
+display draws faster. *Done* in code, host-tested.
 
 |M13
 |CAN
