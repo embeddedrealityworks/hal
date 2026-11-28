@@ -34,6 +34,7 @@ without transceivers, not yet run on the boards.
 M14 is done in code: hal concepts and configs (no implementations) for
 watchdogs, touch, external memory, QSPI, timers, pin interrupts, RTC, CRC,
 RNG, block devices, USB CDC, comparator/op-amp and CAN FD, each met by a fake
-in `interfaces_test`. M15 (IWDG, WWDG, TSC on stm32hal) is next. The
+in `interfaces_test`. M15: IWDG, WWDG and `reset_cause()` are done in code, host-tested on F1,
+F3 and F4, and in the F3 app, not yet run on the board; the TSC is next. The
 MCP23017 start in `devices`
 still waits for its port.
