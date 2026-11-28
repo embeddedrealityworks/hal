@@ -50,4 +50,32 @@ concept can_bus = requires(T const &b, can_frame const &f, milliseconds t) {
   { b.receive(t) } -> std::same_as<result<can_frame>>;
 };
 
+// CAN FD (FDCAN): up to 64 data bytes, the data phase optionally faster
+// (bit rate switch). Its own frame, so classic controllers keep 8 bytes.
+struct canfd_frame {
+  std::uint32_t                id       = 0;
+  bool                         extended = false;
+  bool                         fd       = true;  // false: a classic frame
+  bool                         brs      = false; // data phase at data_bitrate
+  std::uint8_t                 len      = 0;     // 0-8, 12, 16, 20, 24, 32, 48, 64
+  std::array<std::uint8_t, 64> data{};
+
+  friend constexpr auto operator==(canfd_frame const &, canfd_frame const &)
+    -> bool = default;
+};
+
+struct canfd_config {
+  hertz_t bitrate      = 500'000 * mp_units::si::hertz;   // arbitration phase
+  hertz_t data_bitrate = 2'000'000 * mp_units::si::hertz; // with brs
+  CanMode mode         = CanMode::normal;
+};
+
+// shortcut: guessed, no FDCAN implementation yet (G4/H7 boards).
+template <typename T>
+concept canfd_bus = requires(T const &b, canfd_frame const &f, milliseconds t) {
+  { b.init() } -> std::same_as<result<>>;
+  { b.send(f, t) } -> std::same_as<result<>>;
+  { b.receive(t) } -> std::same_as<result<canfd_frame>>;
+};
+
 } // namespace erworks::hal

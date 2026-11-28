@@ -21,10 +21,19 @@ with host tests; the MCP4822 to ADC loop ran on the F103.
 M11 is done: the superproject builds one test app per board (NUCLEO-F103RB,
 NUCLEO-F411RE, STM32F3-Discovery), and they ran on the boards, the F411 with
 the ILI9488 display and the F303 with its I2C v2, SPI FIFO, ADC v3, LSM303AGR
-and I3G4250D; its VCP on USART1 waits for a board test.
+and I3G4250D, and each prints on its VCP.
 
-M12 is done in code: `hal::dma` for DMA v1 (channels) and v2 (streams),
-polled; `hal::spi` writes and `hal::adc` v1 scans through it, host-tested and
-in the F103 and F411 apps, not yet run on the boards. Then bxCAN (M13). The
+M12 is done: `hal::dma` for DMA v1 (channels) and v2 (streams), polled;
+`hal::spi` writes and `hal::adc` v1 scans through it, host-tested and run in
+the F103 and F411 apps.
+
+M13 is done in code: `hal::can_bus` and bxCAN (F1, F3, F4), host-tested; the
+F103 and F303 apps self-test in loopback and exchange frames on one wire
+without transceivers, not yet run on the boards.
+
+M14 is done in code: hal concepts and configs (no implementations) for
+watchdogs, touch, external memory, QSPI, timers, pin interrupts, RTC, CRC,
+RNG, block devices, USB CDC, comparator/op-amp and CAN FD, each met by a fake
+in `interfaces_test`. M15 (IWDG, WWDG, TSC on stm32hal) is next. The
 MCP23017 start in `devices`
 still waits for its port.

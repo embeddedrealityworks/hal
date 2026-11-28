@@ -208,8 +208,7 @@ NUCLEO-F103RB as before, NUCLEO-F411RE with the DIS03501R 480x320 ILI9488
 SPI display, STM32F3-Discovery with its on-chip DAC, LSM303AGR and I3G4250D.
 Needs I2C v2, SPI v2 and ADC v3 for the F303.
 |Each board runs its app. *Done*: all three apps ran on their boards (F303
-with its sensors and the DAC to ADC2 loop); the F303 VCP (USART1) waits for
-its board test.
+with its sensors, the DAC to ADC2 loop and its VCP on USART1).
 
 |M12
 |DMA
@@ -220,18 +219,38 @@ writes without a read by DMA, `hal::adc` (v1) scans up to 16 channels.
 Completion from the TC interrupt (async) waits for a user, the ILI9488 drawing
 in the background.
 |A DMA ADC scan matches single conversions on the F103 and F411; the F411
-display draws faster. *Done* in code, host-tested.
+display draws faster. *Done*: ran on both boards.
 
 |M13
 |CAN
 |hal, stm32hal
-|`hal::can_bus` (frames, `send`/`receive`), bxCAN ported from the old code.
-|A frame comes back in silent loopback on the F103.
+|`hal::can_bus` (frames, blocking `send`/`receive` with timeouts), bxCAN
+ported from the old code (F1, F3, F4).
+|A frame comes back in silent loopback, and the F103 and F303 exchange frames
+on one wire without transceivers. *Done* in code, host-tested.
 
 |M14
+|Interfaces
+|hal
+|An educated-guess API for every peripheral kind the stm32 groups cover:
+watchdog, touch (TSC), external memory (FSMC/FMC banks, NAND), QSPI/OCTOSPI,
+timers (PWM, capture, periodic), pin interrupts, RTC, CRC, RNG, block device
+(SD), USB CDC, comparator/op-amp, CAN FD. Concepts and configs only.
+|Each concept is met by a fake in `interfaces_test`. *Done* in code.
+
+|M15
+|Watchdogs + touch
+|stm32hal, superproject
+|IWDG, WWDG, `reset_cause()`, TSC key on the F303.
+|The F411 shows a WWDG then an IWDG reset; a touch on a pad wired to the
+F3-Discovery lowers the TSC count. Planned.
+
+|M16
 |Later
-|hal, platforms
-|FDCAN, timers/PWM, newer IPs beyond the F303 ones (G4, H7...).
+|stm32hal, platforms
+|Implementations of the other M14 interfaces: timers/PWM, EXTI, RTC, CRC,
+USB, SDIO, COMP/OPAMP; FSMC/FMC and QSPI once a board has the pins; FDCAN and
+newer IPs (G4, H7...).
 |Not planned yet.
 
 |Last
@@ -270,7 +289,9 @@ digraph roadmap {
     M12 [label="M12\nDMA"];
     M13 [label="M13\nCAN"];
   }
-  M14 [label="M14\nFDCAN, PWM, newer IPs", style="rounded,dashed"];
+  subgraph cluster_hal2 { label="hal"; M14 [label="M14\nInterfaces"]; }
+  M15 [label="M15\nWatchdogs + touch", style="rounded,dashed"];
+  M16 [label="M16\nOther implementations", style="rounded,dashed"];
   subgraph cluster_pico   { label="picohal";  pico [label="Last\npicohal"]; }
 
   blinky  [label="Blinky\n(busy-wait)", shape=doubleoctagon];
@@ -289,7 +310,8 @@ digraph roadmap {
   M7 -> M12; M10 -> M12;
   M4 -> M13;
   M12 -> M14; M13 -> M14;
-  M14 -> pico [style=dashed, label="last"];
+  M14 -> M15; M14 -> M16;
+  M16 -> pico [style=dashed, label="last"];
   pico -> blinky2 [style=dashed, label="Pico"];
 }
 ....
