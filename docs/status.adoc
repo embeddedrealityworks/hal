@@ -15,7 +15,7 @@ blinky builds for NUCLEO-F103RB and NUCLEO-F411RE; its polled M6 version ran on
 NUCLEO-F103RB (LED and VCP output).
 
 M10 is done in code: one converter API (`hal::adc_device`,
-`hal::dac_device`) for the stm32 ADC v1 and DAC v1 and the MCP4822 SPI DAC,
+`hal::dac_device`) for the stm32 ADC v1 and DAC v1 and the MCP48xx/49xx SPI DACs,
 with host tests; the MCP4822 to ADC loop ran on the F103.
 
 M11 is in progress: the superproject builds one test app per board

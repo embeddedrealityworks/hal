@@ -83,7 +83,7 @@ add millivolts:
 [source, cpp]
 ----
 using adc1 = hal::adc<mcu::adc1>;                                   // stm32hal
-using dac  = hal::device::mcp4822<hal::spi<mcu::spi2>, dac_cs>;     // devices
+using dac  = hal::device::mcp4822<hal::spi<mcu::spi2>, dac_cs>;     // devices (mcp4xxx.hpp)
 auto r = dac{}.write_millivolts(0, 1000 * mV, 1 * ms);
 auto v = adc1{}.read_millivolts(0, 2 * ms); // hal::result<hal::millivolts>
 ----
