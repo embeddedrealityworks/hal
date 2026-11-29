@@ -1,20 +1,23 @@
 #pragma once
 
-// Digital to analog converter interface, the same for an on-chip DAC and a
-// converter chip on I2C or SPI. The converter implements one primitive and
-// names its channels, resolution and full scale; dac_base adds the rest:
-//
-//   template <auto G, hal::dac_config C>
-//   struct dac : hal::dac_base {                      // stm32hal
-//     static constexpr unsigned        channels   = 2;
-//     static constexpr unsigned        bits       = 12;
-//     static constexpr hal::millivolts full_scale = C.vref;
-//     auto write(unsigned channel, std::uint16_t code,
-//                hal::milliseconds timeout) const -> hal::result<>;
-//   };
-//   auto r = dac.write_millivolts(0, 1000 * mV, 2 * ms);
-//
-// full_scale is the voltage of code 2^bits, one past the top code.
+/// @file
+/// Digital to analog converter interface, the same for an on-chip DAC and a
+/// converter chip on I2C or SPI. The converter implements one primitive and
+/// names its channels, resolution and full scale; dac_base adds the rest:
+///
+/// @code
+/// template <auto G, hal::dac_config C>
+/// struct dac : hal::dac_base {                      // stm32hal
+///   static constexpr unsigned        channels   = 2;
+///   static constexpr unsigned        bits       = 12;
+///   static constexpr hal::millivolts full_scale = C.vref;
+///   auto write(unsigned channel, std::uint16_t code,
+///              hal::milliseconds timeout) const -> hal::result<>;
+/// };
+/// auto r = dac.write_millivolts(0, 1000 * mV, 2 * ms);
+/// @endcode
+///
+/// full_scale is the voltage of code 2^bits, one past the top code.
 #include <hal/error.hpp>
 #include <hal/time.hpp>
 #include <hal/units.hpp>
@@ -26,6 +29,9 @@
 
 namespace erworks::hal {
 
+/// A converter: `write(channel, code, timeout)` sets one output; `channels`,
+/// `bits` and `full_scale` describe it.
+/// @tparam T the converter type.
 template <typename T>
 concept dac_device = requires(T const &d, unsigned channel, std::uint16_t code,
                        milliseconds t) {
@@ -35,8 +41,14 @@ concept dac_device = requires(T const &d, unsigned channel, std::uint16_t code,
   { T::full_scale } -> std::convertible_to<millivolts>;
 };
 
+/// Adds write_millivolts() to a converter (a dac_device that derives from it).
 struct dac_base {
-  // The nearest code, clamped to the top code.
+  /// Sets an output to the nearest code for v, clamped to the top code.
+  /// @param self the platform object (deducing this).
+  /// @param channel the output channel.
+  /// @param v the voltage.
+  /// @param timeout for the write.
+  /// @return nothing, or the converter's Error.
   auto write_millivolts(this dac_device auto const &self, unsigned channel,
                         millivolts v, milliseconds timeout) -> result<> {
     using T = std::remove_cvref_t<decltype(self)>;

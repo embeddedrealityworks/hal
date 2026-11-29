@@ -243,7 +243,7 @@ timers (PWM, capture, periodic), pin interrupts, RTC, CRC, RNG, block device
 |stm32hal, superproject
 |IWDG, WWDG, `reset_cause()`, TSC key on the F303.
 |The F3-Discovery shows a WWDG then an IWDG reset; a touch on a pad wired to
-it lowers the TSC count. Watchdogs *done* in code, host-tested; TSC planned.
+it lowers the TSC count. *Done* in code, host-tested; not yet run on the board.
 
 |M16
 |Later

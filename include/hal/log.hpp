@@ -1,14 +1,17 @@
 #pragma once
 
-// cib logging backend for targets without an OS. cib's log_fmt stamps each
-// line with std::chrono::steady_clock, which bare metal does not have; this
-// one writes "LEVEL [module]: message\n" into output iterators the
-// platform gives (stm32hal: hal::swo<>::iterator), with fmt only for runtime
-// arguments (cib formats the rest at compile time). The application selects it
-// once, seen by every TU that logs:
-//
-//   template <> inline auto logging::config<> = hal::log::config{sink};
-//   template <> inline auto stdx::panic_handler<> = hal::log::trap{};
+/// @file
+/// cib logging backend for targets without an OS. cib's log_fmt stamps each
+/// line with std::chrono::steady_clock, which bare metal does not have; this
+/// one writes "LEVEL [module]: message\n" into output iterators the
+/// platform gives (stm32hal: hal::swo<>::iterator), with fmt only for runtime
+/// arguments (cib formats the rest at compile time). The application selects it
+/// once, seen by every TU that logs:
+///
+/// @code
+/// template <> inline auto logging::config<> = hal::log::config{sink};
+/// template <> inline auto stdx::panic_handler<> = hal::log::trap{};
+/// @endcode
 #include <log/level.hpp>
 #include <log/log.hpp>
 #include <log/module.hpp>
@@ -33,7 +36,7 @@ namespace detail {
                                          "WARN"sv, "INFO"sv,  "USER1"sv,
                                          "USER2"sv, "TRACE"sv};
 
-  // fmt has no formatter for enums: log their value.
+  /// fmt has no formatter for enums: log their value.
   template <typename T>
   auto loggable(T const &t) -> decltype(auto) {
     if constexpr (std::is_enum_v<T>) {
@@ -44,11 +47,17 @@ namespace detail {
   }
 } // namespace detail
 
+/// The logging::config the application selects: each line goes to every sink.
+/// @tparam Sinks output iterators of char (stm32hal: hal::swo<>::iterator).
 template <typename... Sinks>
 struct config {
+  /// Writes one line per call into each sink.
   struct handler {
+    /// The output iterators.
     stdx::tuple<Sinks...> sinks;
 
+    /// Writes "LEVEL [module]: message\n"; called by cib's log macros.
+    /// @param msg the message, its compile-time text and runtime arguments.
     template <typename Env, typename File, typename Line, typename Msg>
     auto log(File /*file*/, Line /*line*/, Msg const &msg) -> void {
       constexpr auto level =
@@ -81,19 +90,22 @@ struct config {
         },
         sinks);
     }
-  } logger;
+  } logger; ///< The handler cib calls.
 
+  /// @param sinks the output iterators.
   constexpr explicit config(Sinks... sinks) : logger{{std::move(sinks)...}} {}
 };
 
-// stdx::panic_handler for CIB_FATAL and CIB_ASSERT: the message is already
-// logged, so stop where a debugger shows it.
+/// stdx::panic_handler for CIB_FATAL and CIB_ASSERT: the message is already
+/// logged, so stop where a debugger shows it.
 struct trap {
+  /// Stops: CIB_FATAL, CIB_ASSERT.
   template <typename... Args>
   [[noreturn]] static auto panic(Args &&...) noexcept -> void {
     __builtin_trap();
   }
 
+  /// Stops: the compile-time message form.
   template <stdx::ct_string, typename... Args>
   [[noreturn]] static auto panic(Args &&...) noexcept -> void {
     __builtin_trap();

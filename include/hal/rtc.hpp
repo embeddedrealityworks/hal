@@ -1,18 +1,21 @@
 #pragma once
 
-// Real-time clock interface: calendar time kept across resets (and on VBAT),
-// an alarm, and backup registers that survive a reset.
-//
-//   struct rtc {                                            // stm32hal
-//     static auto init(hal::milliseconds) -> hal::result<>; // LSE start
-//     static auto now() -> hal::date_time;
-//     static auto set(hal::date_time const &, hal::milliseconds) -> hal::result<>;
-//     static auto alarm(hal::date_time const &, hal::milliseconds) -> hal::result<>;
-//     static auto backup(unsigned i) -> std::uint32_t;
-//     static void backup(unsigned i, std::uint32_t);
-//   };
-//
-// The F1 RTC is a seconds counter: its platform converts to date_time.
+/// @file
+/// Real-time clock interface: calendar time kept across resets (and on VBAT),
+/// an alarm, and backup registers that survive a reset.
+///
+/// @code
+/// struct rtc {                                            // stm32hal
+///   static auto init(hal::milliseconds) -> hal::result<>; // LSE start
+///   static auto now() -> hal::date_time;
+///   static auto set(hal::date_time const &, hal::milliseconds) -> hal::result<>;
+///   static auto alarm(hal::date_time const &, hal::milliseconds) -> hal::result<>;
+///   static auto backup(unsigned i) -> std::uint32_t;
+///   static void backup(unsigned i, std::uint32_t);
+/// };
+/// @endcode
+///
+/// The F1 RTC is a seconds counter: its platform converts to date_time.
 #include <hal/error.hpp>
 #include <hal/time.hpp>
 
@@ -21,18 +24,23 @@
 
 namespace erworks::hal {
 
+/// A calendar date and time of day.
 struct date_time {
-  std::uint16_t year   = 2000;
-  std::uint8_t  month  = 1; // 1 to 12
-  std::uint8_t  day    = 1; // 1 to 31
-  std::uint8_t  hour   = 0;
-  std::uint8_t  minute = 0;
-  std::uint8_t  second = 0;
+  std::uint16_t year   = 2000; ///< Full year, e.g. 2026.
+  std::uint8_t  month  = 1;    ///< 1 to 12.
+  std::uint8_t  day    = 1;    ///< 1 to 31.
+  std::uint8_t  hour   = 0;    ///< 0 to 23.
+  std::uint8_t  minute = 0;    ///< 0 to 59.
+  std::uint8_t  second = 0;    ///< 0 to 59.
 
+  /// Field by field.
   friend constexpr auto operator==(date_time const &, date_time const &)
     -> bool = default;
 };
 
+/// A real-time clock: `init(t)`, `now()`, `set(d, t)`, `alarm(d, t)` and
+/// backup registers `backup(i)` / `backup(i, v)`.
+/// @tparam T the clock type.
 template <typename T>
 concept real_time_clock = requires(T const &r, date_time const &d, milliseconds t,
                                    unsigned i, std::uint32_t v) {

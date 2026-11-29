@@ -19,3 +19,6 @@ API only, no platform implementation yet:
 - `can.hpp`: `canfd_bus` with `canfd_frame` (FDCAN).
 
 `tests/interfaces_test.cpp` checks that each concept can be met.
+
+## API reference
+The headers carry Doxygen comments: `meson setup build -Ddocs=true && ninja -C build docs`, then open `build/docs/html/index.html` (the AsciiDoc manual goes to `build/docs/manual/`).
