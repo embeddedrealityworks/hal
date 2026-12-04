@@ -127,6 +127,18 @@ struct cdc {
 };
 static_assert(hal::usb_serial<cdc>);
 
+struct udc {
+  static void init() {}
+  static void connect(bool) {}
+  static void set_address(std::uint8_t) {}
+  static void open(std::uint8_t, hal::usb_ep_type, std::uint16_t) {}
+  static void stall(std::uint8_t, bool) {}
+  static auto write(std::uint8_t, std::span<std::uint8_t const>) -> bool { return true; }
+  static auto read(std::uint8_t, std::span<std::uint8_t>) -> std::size_t { return 0; }
+  static auto poll() -> hal::usb_event { return {}; }
+};
+static_assert(hal::usb_controller<udc>);
+
 struct comp {
   static void init() {}
   static auto output() -> bool { return true; }
