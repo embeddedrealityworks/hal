@@ -281,6 +281,8 @@ with one.
 ST7789, SH1106, HD44780, PCA9685, WS2812 (over SPI), FT6206; SSD1306 and
 ILI9488 moved to `pixel_display`.
 |An encoder changes a value shown on an ST7789; pots scanned by DMA.
+*Done* in code: the F411 synth (encoder pitch, pot volume, B1 mute,
+ST7789); the devices against datasheets and mock buses only.
 
 |M20
 |Storage

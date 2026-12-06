@@ -54,3 +54,12 @@ halves the handler renders from the stream's interrupt, host-tested; the
 F411 app plays a 440 Hz sine into a PCM5102A, not yet run on the board.
 Stream settings are now a stream's static `settings` (`config` is the cib
 configuration).
+
+M19 is done in code: stm32hal timers (PWM, complementary PWM with dead
+time, encoder, one pulse, periodic with TRGO) for TIM with CCMR on F1, F3
+and F4, polled pin interrupts (EXTI), and timer-paced ADC scans into a
+circular DMA buffer (F2/F4/F7), host-tested on mock registers; in devices
+the MIPI DCS panel part shared by the ILI9488 and the new ST7789, SSD1306
+and SH1106 as `pixel_display`, HD44780 (PCF8574), PCA9685, WS2812 over SPI
+and FT6206, each tested on a mock bus. The F411 app is a one-voice synth
+(encoder pitch, pot volume, mute button, ST7789), not yet run on the board.

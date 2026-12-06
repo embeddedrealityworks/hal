@@ -22,9 +22,10 @@
 /// by a timer; the on-chip ADC's own sensors give the chip temperature and
 /// its supply voltage:
 /// @code
-/// template <auto G, hal::adc_scan_config C, typename Handler>
+/// template <auto G, hal::adc_scan_config C, typename Handler, typename Dma>
 /// struct adc_scan {                                // stm32hal: ADC + DMA circular
-///   using frame_type = hal::frame<std::uint16_t, C.channels>;
+///   static constexpr hal::adc_scan_config settings = C;
+///   using frame_type = hal::frame<std::uint16_t, C.channels>; // Handler::consume
 ///   static void start(); static void stop(); static auto running() -> bool;
 /// };
 /// struct internal {                                // stm32hal: TS, VREFINT
@@ -38,6 +39,7 @@
 #include <hal/time.hpp>
 #include <hal/units.hpp>
 
+#include <array>
 #include <concepts>
 #include <cstdint>
 #include <type_traits>
@@ -94,8 +96,10 @@ struct adc_base {
 
 /// Scan settings: which channels, in order, and how often.
 struct adc_scan_config {
-  std::uint8_t channels = 1;                      ///< Channels per scan.
-  hertz_t      rate     = 1'000 * mp_units::si::hertz; ///< Scans per second.
+  std::uint8_t                 channels = 1;                           ///< Channels per scan.
+  hertz_t                      rate     = 1'000 * mp_units::si::hertz; ///< Scans per second.
+  std::array<std::uint8_t, 16> order{};    ///< The channel numbers, first `channels` used.
+  std::uint16_t                frames = 1; ///< Scans per half buffer (per Handler call).
 };
 
 /// A continuous scan: a stream with a static `settings`, `channels` per frame.
