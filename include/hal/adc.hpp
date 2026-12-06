@@ -17,7 +17,24 @@
 /// @endcode
 ///
 /// full_scale is the voltage of code 2^bits, one past the top code.
+///
+/// Continuous scans are a stream (stream.hpp) of one frame per scan, paced
+/// by a timer; the on-chip ADC's own sensors give the chip temperature and
+/// its supply voltage:
+/// @code
+/// template <auto G, hal::adc_scan_config C, typename Handler>
+/// struct adc_scan {                                // stm32hal: ADC + DMA circular
+///   using frame_type = hal::frame<std::uint16_t, C.channels>;
+///   static void start(); static void stop(); static auto running() -> bool;
+/// };
+/// struct internal {                                // stm32hal: TS, VREFINT
+///   static auto temperature(hal::milliseconds) -> hal::result<hal::millicelsius>;
+///   static auto supply(hal::milliseconds) -> hal::result<hal::millivolts>;
+/// };
+/// @endcode
 #include <hal/error.hpp>
+#include <hal/sensor.hpp>
+#include <hal/stream.hpp>
 #include <hal/time.hpp>
 #include <hal/units.hpp>
 
@@ -73,6 +90,27 @@ struct adc_base {
     return static_cast<std::uint32_t>(mv) *
            mp_units::si::milli<mp_units::si::volt>;
   }
+};
+
+/// Scan settings: which channels, in order, and how often.
+struct adc_scan_config {
+  std::uint8_t channels = 1;                      ///< Channels per scan.
+  hertz_t      rate     = 1'000 * mp_units::si::hertz; ///< Scans per second.
+};
+
+/// A continuous scan: a stream with `channels` per frame.
+/// @tparam T the scan type.
+template <typename T>
+concept adc_stream = stream<T> && requires {
+  { T::config } -> std::convertible_to<adc_scan_config>;
+};
+
+/// The chip's own sensors: a temperature_sensor with `supply(t)`, VDDA
+/// measured against VREFINT.
+/// @tparam T the type.
+template <typename T>
+concept adc_internal = temperature_sensor<T> && requires(T const &a, milliseconds t) {
+  { a.supply(t) } -> std::same_as<result<millivolts>>;
 };
 
 } // namespace erworks::hal

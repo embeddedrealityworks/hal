@@ -39,3 +39,11 @@ in `interfaces_test`. M15 is done in code: IWDG, WWDG, `reset_cause()` and the T
 yet run on the board. The
 MCP23017 start in `devices`
 still waits for its port.
+
+M16 is done in code: `hal::usb_controller` and the F1/F3 USB FS driver, run
+by the middleware `usb` stack as a USB-MIDI device in the F3 app; not yet run
+on the board.
+
+M17 is done in code: concepts for every peripheral class of the STM32 range
+and the external chips planned for `devices`, listed in <<interfaces>>, each
+met by a fake in `interfaces_test`. M18 to M23 implement them area by area.

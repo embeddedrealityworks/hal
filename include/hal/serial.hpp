@@ -37,9 +37,39 @@
 
 namespace erworks::hal {
 
-/// Line settings for a platform UART: 8 data bits, no parity, 1 stop bit.
+/// Parity bit.
+enum class parity : std::uint8_t {
+  none, ///< No parity bit.
+  even, ///< Even parity.
+  odd,  ///< Odd parity.
+};
+
+/// Stop bits.
+enum class stop_bits : std::uint8_t {
+  one,          ///< 1.
+  two,          ///< 2.
+  half,         ///< 0.5 (smartcard).
+  one_and_half, ///< 1.5 (smartcard).
+};
+
+/// What the line carries besides plain UART framing.
+enum class serial_mode : std::uint8_t {
+  uart,      ///< Plain asynchronous.
+  rs485,     ///< DE pin driven around each transmission.
+  half_duplex, ///< TX pin only, both ways (1-Wire, some servos).
+  lin,       ///< LIN: break detection and generation.
+  irda,      ///< IrDA SIR encoding.
+  smartcard, ///< ISO 7816 with clock out.
+};
+
+/// Line settings for a platform UART. The defaults are 8N1.
+/// A port supports what its IP can; others are a compile error there.
 struct serial_config {
-  hertz_t baud = 115'200 * mp_units::si::hertz; ///< Bit rate.
+  hertz_t      baud      = 115'200 * mp_units::si::hertz; ///< Bit rate.
+  std::uint8_t data_bits = 8;                             ///< 7, 8 or 9 (parity not counted).
+  hal::parity  parity    = hal::parity::none;                 ///< Parity bit.
+  hal::stop_bits stop    = hal::stop_bits::one;               ///< Stop bits.
+  serial_mode  mode      = serial_mode::uart;             ///< Line mode.
 };
 
 /// A port: `try_put(byte)` (false while the TX register is full),

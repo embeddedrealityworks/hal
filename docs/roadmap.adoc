@@ -246,12 +246,69 @@ timers (PWM, capture, periodic), pin interrupts, RTC, CRC, RNG, block device
 it lowers the TSC count. *Done* in code, host-tested; not yet run on the board.
 
 |M16
-|Later
-|stm32hal, platforms
-|Implementations of the other M14 interfaces: timers/PWM, EXTI, RTC, CRC,
-USB, SDIO, COMP/OPAMP; FSMC/FMC and QSPI once a board has the pins; FDCAN and
-newer IPs (G4, H7...).
-|Not planned yet.
+|USB device
+|hal, stm32hal, middleware
+|`hal::usb_controller` and `usb_fs_v1` (F1, F3), driving middleware `usb`
+(chapter 9, USB-MIDI 1.0). The other M14 implementations moved to M18-M23.
+|The F3-Discovery enumerates as a MIDI port and echoes. *Done* in code,
+host-tested (middleware); not yet run on the board.
+
+|M17
+|Interfaces II
+|hal
+|Concepts for every peripheral class of the STM32 range and for the external
+chips in `devices` (see <<interfaces>>): streams (`stream.hpp`), audio,
+displays, LEDs, sensors, flash and option bytes, power, chip info, 1-Wire,
+radio, Ethernet, I3C, camera, crypto, math, USB host, USB-PD, CEC; encoder,
+complementary PWM and one-pulse timers; ADC scans and internal sensors; DAC
+waveforms; serial line settings; `usb_config` passed as a value. New
+`Error::denied`, `crc`, `absent`.
+|Each concept is met by a fake in `interfaces_test`. *Done* in code.
+
+|M18
+|Audio
+|stm32hal, devices
+|I2S on SPI v1 (F411 with PLLI2S) as `audio_out`, DMA v2 circular; SAI
+later. PCM5102A (pins), WM8731 (`audio_codec` over I2C).
+|A 48 kHz sine from the F411 into a PCM5102A, no clicks between halves.
+
+|M19
+|Controls and UI
+|stm32hal, devices
+|TIM encoder mode, `pwm_output` and complementary PWM, EXTI, `adc_stream`;
+ST7789, SH1106, HD44780, PCA9685, WS2812 (over SPI), FT6206; SSD1306 and
+ILI9488 moved to `pixel_display`.
+|An encoder changes a value shown on an ST7789; pots scanned by DMA.
+
+|M20
+|Storage
+|stm32hal, devices, middleware
+|`flash_memory` for F1/F3 pages and F4 sectors; SD over SPI
+(`block_device`), W25Qxx, 24Cxx; a wear-levelled settings store in
+middleware on `flash_memory`.
+|fatfs on an SD card; settings survive a reset.
+
+|M21
+|System
+|stm32hal
+|RTC v1/v2, CRC v1/v2, RNG, `power_control` sleep and stop, `chip_info`,
+internal temperature and VREFINT, `enter_bootloader()`.
+|The F303 keeps time on VBAT; stop mode wakes on EXTI and the RTC.
+
+|M22
+|Buses and chips
+|stm32hal, devices
+|`serial_config` beyond 8N1 (parity, RS-485, half-duplex), async I2C/SPI and
+target roles; MCP2515 (`can_bus`), DS18B20 (`onewire_bus`), nRF24L01,
+SX1276, BME280, MPU6050; LSM303AGR and I3G4250D moved to `sensor.hpp`.
+|Each device read on a board.
+
+|M23
+|Large IPs
+|stm32hal
+|As boards with them arrive: OTG FS/HS and USB host, FDCAN, SDIO/SDMMC,
+QSPI/OCTOSPI, FMC, LTDC/DMA2D, ETH, SAI, DFSDM, CRYP/HASH, CORDIC/FMAC, HRTIM.
+|Each on the board that has it.
 
 |Last
 |picohal
@@ -291,7 +348,16 @@ digraph roadmap {
   }
   subgraph cluster_hal2 { label="hal"; M14 [label="M14\nInterfaces"]; }
   M15 [label="M15\nWatchdogs + touch", style="rounded,dashed"];
-  M16 [label="M16\nOther implementations", style="rounded,dashed"];
+  M16 [label="M16\nUSB device", style="rounded,dashed"];
+  subgraph cluster_hal3 { label="hal"; M17 [label="M17\nInterfaces II"]; }
+  subgraph cluster_impl { label="stm32hal + devices";
+    M18 [label="M18\nAudio", style="rounded,dashed"];
+    M19 [label="M19\nControls + UI", style="rounded,dashed"];
+    M20 [label="M20\nStorage", style="rounded,dashed"];
+    M21 [label="M21\nSystem", style="rounded,dashed"];
+    M22 [label="M22\nBuses + chips", style="rounded,dashed"];
+    M23 [label="M23\nLarge IPs", style="rounded,dashed"];
+  }
   subgraph cluster_pico   { label="picohal";  pico [label="Last\npicohal"]; }
 
   blinky  [label="Blinky\n(busy-wait)", shape=doubleoctagon];
@@ -310,8 +376,10 @@ digraph roadmap {
   M7 -> M12; M10 -> M12;
   M4 -> M13;
   M12 -> M14; M13 -> M14;
-  M14 -> M15; M14 -> M16;
-  M16 -> pico [style=dashed, label="last"];
+  M14 -> M15; M14 -> M16; M14 -> M17;
+  M17 -> M18; M17 -> M19; M17 -> M20; M17 -> M21; M17 -> M22; M17 -> M23;
+  M12 -> M18; M16 -> M23;
+  M23 -> pico [style=dashed, label="last"];
   pico -> blinky2 [style=dashed, label="Pico"];
 }
 ....

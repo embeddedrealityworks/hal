@@ -6,6 +6,7 @@
 
 include::intro.adoc[]
 include::status.adoc[]
+include::interfaces.adoc[]
 include::dependencies.adoc[]
 include::roadmap.adoc[]
 include::toolchains.adoc[]

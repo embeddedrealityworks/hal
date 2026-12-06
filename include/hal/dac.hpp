@@ -18,7 +18,18 @@
 /// @endcode
 ///
 /// full_scale is the voltage of code 2^bits, one past the top code.
+///
+/// Waveforms are a stream (stream.hpp), one frame per sample, paced by a
+/// timer:
+/// @code
+/// template <auto G, hal::dac_wave_config C, typename Handler>
+/// struct dac_wave {                                // stm32hal: DAC + timer + DMA
+///   using frame_type = hal::frame<std::uint16_t, C.channels>;
+///   static void start(); static void stop(); static auto running() -> bool;
+/// };
+/// @endcode
 #include <hal/error.hpp>
+#include <hal/stream.hpp>
 #include <hal/time.hpp>
 #include <hal/units.hpp>
 
@@ -60,6 +71,19 @@ struct dac_base {
       ((mv << T::bits) + fs / 2) / fs, (1ULL << T::bits) - 1);
     return self.write(channel, static_cast<std::uint16_t>(code), timeout);
   }
+};
+
+/// Waveform settings.
+struct dac_wave_config {
+  std::uint8_t channels = 1;                           ///< 1 or 2.
+  hertz_t      rate     = 48'000 * mp_units::si::hertz; ///< Samples per second.
+};
+
+/// A waveform output: a stream with a static `config`.
+/// @tparam T the output type.
+template <typename T>
+concept dac_stream = stream<T> && requires {
+  { T::config } -> std::convertible_to<dac_wave_config>;
 };
 
 } // namespace erworks::hal

@@ -1,14 +1,18 @@
 #pragma once
 
 /// @file
-/// USB device interfaces: usb_controller, the endpoint-level device
-/// controller the middleware `usb` stack runs on, and usb_serial, a CDC ACM
-/// serial port (a VCP over the chip's own USB).
+/// USB interfaces: usb_controller, the endpoint-level device controller the
+/// middleware `usb` stack runs on; usb_host_controller, its host-side
+/// counterpart; and usb_serial, a CDC ACM serial port (a VCP over the chip's
+/// own USB).
+///
+/// usb_config holds strings (std::string_view), so it can't be a template
+/// argument: it's passed as a value, to init() or to middleware
+/// `usb::device`'s constructor.
 ///
 /// @code
-/// template <auto G, hal::usb_config C>
-/// struct usb_cdc {                                         // stm32hal: USB, OTG_FS
-///   static void init();                                    // pull-up on, enumerate
+/// struct usb_cdc {                                         // middleware usb, on a controller
+///   void init(hal::usb_config const &);                    // pull-up on, enumerate
 ///   static auto connected() -> bool;                       // configured, port open
 ///   static auto write(std::span<std::uint8_t const>, hal::milliseconds) -> hal::result<>;
 ///   // What arrived, up to rx.size(); 0 bytes in time: Error::timeout.
@@ -81,13 +85,39 @@ concept usb_controller = requires(T &u, std::span<std::uint8_t const> tx,
   { u.poll() } -> std::same_as<usb_event>;
 };
 
-/// A USB CDC serial device: `init()`, `connected()`, `write(tx, t)` and
+/// Bus speed of an attached device.
+enum class usb_speed : std::uint8_t {
+  low,  ///< 1.5 Mbit/s.
+  full, ///< 12 Mbit/s.
+  high, ///< 480 Mbit/s.
+};
+
+/// A USB host controller, one root port (OTG FS/HS in host mode, MAX3421E):
+/// - `init()`, `connected()`: a device on the port.
+/// - `reset_port(t)`: bus reset, gives the device's speed.
+/// - `control(addr, setup, data, t)`: a control transfer, data stage in
+///   the direction setup[0] bit 7 says; bytes moved.
+/// - `transfer(addr, ep, type, data, t)`: bulk/interrupt/iso, direction from
+///   ep's bit 7; bytes moved; Error::nack while the device NAKs past t.
+/// shortcut: one device, no hub; hubs need split routing per port.
+/// @tparam T the controller type.
+template <typename T>
+concept usb_host_controller = requires(T &h, std::uint8_t a, std::span<std::uint8_t const, 8> s,
+                                       std::span<std::uint8_t> d, milliseconds t) {
+  { h.init() } -> std::same_as<void>;
+  { h.connected() } -> std::same_as<bool>;
+  { h.reset_port(t) } -> std::same_as<result<usb_speed>>;
+  { h.control(a, s, d, t) } -> std::same_as<result<std::size_t>>;
+  { h.transfer(a, a, usb_ep_type::bulk, d, t) } -> std::same_as<result<std::size_t>>;
+};
+
+/// A USB CDC serial device: `init(config)`, `connected()`, `write(tx, t)` and
 /// `read(rx, t)` (the bytes that arrived).
 /// @tparam T the device type.
 template <typename T>
-concept usb_serial = requires(T const &u, std::span<std::uint8_t const> tx,
+concept usb_serial = requires(T &u, usb_config const &c, std::span<std::uint8_t const> tx,
                               std::span<std::uint8_t> rx, milliseconds t) {
-  { u.init() } -> std::same_as<void>;
+  { u.init(c) } -> std::same_as<void>;
   { u.connected() } -> std::same_as<bool>;
   { u.write(tx, t) } -> std::same_as<result<>>;
   { u.read(rx, t) } -> std::same_as<result<std::size_t>>;
