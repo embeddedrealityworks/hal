@@ -4,8 +4,9 @@
 /// Digital audio: I2S/SAI ports as streams, and codec control.
 ///
 /// @code
-/// template <auto G, hal::audio_config C, typename Handler>
-/// struct audio_out {                       // stm32hal: SPI-I2S (F1 HD, F3, F4), SAI
+/// template <auto G, hal::audio_config C, typename Handler, typename Dma>
+/// struct audio_out {                       // stm32hal: SPI-I2S (F2, F4, F7), later SAI
+///   static constexpr hal::audio_config settings = C;
 ///   using frame_type = hal::audio_frame<C>;
 ///   static void start();                   // clocks, DMA circular, Handler::render
 ///   static void stop();
@@ -78,11 +79,11 @@ enum class audio_input : std::uint8_t {
   mic,  ///< Microphone, with its bias and preamp.
 };
 
-/// An audio port: a stream with a static `config`.
+/// An audio port: a stream with a static `settings` (`config` is its cib configuration).
 /// @tparam T the port type.
 template <typename T>
 concept audio_port = stream<T> && requires {
-  { T::config } -> std::convertible_to<audio_config>;
+  { T::settings } -> std::convertible_to<audio_config>;
 };
 
 /// A codec's control side: `init`, `volume(dB)` (0 is full scale, negative

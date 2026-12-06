@@ -27,11 +27,11 @@ struct camera_config {
   bool          jpeg   = false; ///< Compressed stream (length varies).
 };
 
-/// A camera port: a stream with a static `config`.
+/// A camera port: a stream with a static `settings` (`config` is its cib configuration).
 /// @tparam T the port type.
 template <typename T>
 concept camera_port = stream<T> && requires {
-  { T::config } -> std::convertible_to<camera_config>;
+  { T::settings } -> std::convertible_to<camera_config>;
 };
 
 } // namespace erworks::hal

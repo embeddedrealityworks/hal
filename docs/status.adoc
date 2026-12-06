@@ -47,3 +47,10 @@ on the board.
 M17 is done in code: concepts for every peripheral class of the STM32 range
 and the external chips planned for `devices`, listed in <<interfaces>>, each
 met by a fake in `interfaces_test`. M18 to M23 implement them area by area.
+
+M18 is done in code: `hal::audio_out` on SPI-I2S (F2, F4, F7) with PLLI2S
+and the prescaler picked at compile time, a circular DMA v2 buffer whose
+halves the handler renders from the stream's interrupt, host-tested; the
+F411 app plays a 440 Hz sine into a PCM5102A, not yet run on the board.
+Stream settings are now a stream's static `settings` (`config` is the cib
+configuration).

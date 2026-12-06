@@ -98,11 +98,11 @@ struct adc_scan_config {
   hertz_t      rate     = 1'000 * mp_units::si::hertz; ///< Scans per second.
 };
 
-/// A continuous scan: a stream with `channels` per frame.
+/// A continuous scan: a stream with a static `settings`, `channels` per frame.
 /// @tparam T the scan type.
 template <typename T>
 concept adc_stream = stream<T> && requires {
-  { T::config } -> std::convertible_to<adc_scan_config>;
+  { T::settings } -> std::convertible_to<adc_scan_config>;
 };
 
 /// The chip's own sensors: a temperature_sensor with `supply(t)`, VDDA

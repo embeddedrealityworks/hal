@@ -205,7 +205,7 @@ static_assert(hal::stream_sink<meter, stereo>);
 template <hal::audio_config C, typename H>
 struct fake_audio {
   using frame_type = hal::audio_frame<C>;
-  static constexpr hal::audio_config config = C;
+  static constexpr hal::audio_config settings = C;
   static inline bool on = false;
   static void start() { on = true; }
   static void stop() { on = false; }
@@ -244,7 +244,7 @@ static_assert(hal::one_pulse<strobe>);
 
 struct scan {
   using frame_type = hal::frame<std::uint16_t, 4>;
-  static constexpr hal::adc_scan_config config{.channels = 4};
+  static constexpr hal::adc_scan_config settings{.channels = 4};
   static void start() {}
   static void stop() {}
   static auto running() -> bool { return true; }
@@ -259,7 +259,7 @@ struct chip_sensors {
 static_assert(hal::adc_internal<chip_sensors> and hal::temperature_sensor<chip_sensors>);
 struct wave {
   using frame_type = hal::frame<std::uint16_t, 1>;
-  static constexpr hal::dac_wave_config config{};
+  static constexpr hal::dac_wave_config settings{};
   static void start() {}
   static void stop() {}
   static auto running() -> bool { return false; }
@@ -422,7 +422,7 @@ static_assert(hal::i3c_bus<i3c>);
 
 struct cam {
   using frame_type = hal::frame<std::uint16_t, 320>;
-  static constexpr hal::camera_config config{};
+  static constexpr hal::camera_config settings{};
   static void start() {}
   static void stop() {}
   static auto running() -> bool { return false; }

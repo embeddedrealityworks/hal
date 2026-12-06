@@ -269,8 +269,10 @@ waveforms; serial line settings; `usb_config` passed as a value. New
 |Audio
 |stm32hal, devices
 |I2S on SPI v1 (F411 with PLLI2S) as `audio_out`, DMA v2 circular; SAI
-later. PCM5102A (pins), WM8731 (`audio_codec` over I2C).
+later. PCM5102A (pins); WM8731 (`audio_codec` over I2C) waits for a board
+with one.
 |A 48 kHz sine from the F411 into a PCM5102A, no clicks between halves.
+*Done* in code (transmit, controller role).
 
 |M19
 |Controls and UI

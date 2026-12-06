@@ -19,12 +19,15 @@ moves:
 [source, cpp]
 ----
 struct synth { static void render(std::span<hal::frame<std::int32_t, 2>> half); };
-using out = hal::audio_out<mcu::spi2, {.rate = 48000 * Hz, .bits = 24}, synth>;
+using out = hal::audio_out<mcu::spi2, {.rate = 48000 * Hz, .bits = 24}, synth,
+                           hal::dma<mcu::dma1, 4, 0>>;   // F4: SPI2 TX is DMA1 stream 4
 out::start();
 ----
 
 `hal::frame<S, N>` is one sample per channel; `hal::stream` is `start()`,
-`stop()`, `running()` and a `frame_type`. One-shot transfers stay senders.
+`stop()`, `running()` and a `frame_type`; a stream's settings are its static
+`settings` (`config` is its cib configuration: streams are cib components,
+their DMA interrupt a flow). One-shot transfers stay senders.
 
 === Audio
 
@@ -32,7 +35,7 @@ out::start();
 |===
 |Peripheral |Concept |Status |STM32 |Devices
 
-|I2S / SAI out and in |`audio.hpp`: `audio_port` (a stream); `audio_config` rate, bits, channels, format, role, MCLK |M17 |SPI-I2S (F1 HD, F3, F4), SAI (F4x7+, F7, G4, H7, L4, U5) |PCM5102A, CS4344, UDA1334 (pins only)
+|I2S / SAI out and in |`audio.hpp`: `audio_port` (a stream); `audio_config` rate, bits, channels, format, role, MCLK |M17 |SPI-I2S (F1 HD, F3, F4), SAI (F4x7+, F7, G4, H7, L4, U5) |PCM5102A, CS4344, UDA1334 (pins only: PCM5102A FMT low, XSMT high, SCK to GND)
 |Codec control |`audio_codec`: `init`, `volume(dB)`, `mute`, `input`, `power` |M17 |– |WM8731, CS43L22, SGTL5000, TLV320AIC3204, WM8960
 |PDM microphones |`audio_port` in |M17 |DFSDM (F7, H7, L4), MDF/ADF (U5, H5) |MP34DT01
 |S/PDIF in |`audio_port` in |M17 |SPDIFRX (F4x6, F7, H7) |–

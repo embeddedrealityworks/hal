@@ -79,11 +79,11 @@ struct dac_wave_config {
   hertz_t      rate     = 48'000 * mp_units::si::hertz; ///< Samples per second.
 };
 
-/// A waveform output: a stream with a static `config`.
+/// A waveform output: a stream with a static `settings` (`config` is its cib configuration).
 /// @tparam T the output type.
 template <typename T>
 concept dac_stream = stream<T> && requires {
-  { T::config } -> std::convertible_to<dac_wave_config>;
+  { T::settings } -> std::convertible_to<dac_wave_config>;
 };
 
 } // namespace erworks::hal

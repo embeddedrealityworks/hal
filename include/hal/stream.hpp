@@ -10,7 +10,8 @@
 /// struct synth {                                         // a stream_source
 ///   static void render(std::span<hal::frame<std::int32_t, 2>> half);
 /// };
-/// using out = hal::audio_out<mcu::spi2, {.rate = 48000 * Hz}, synth>; // stm32hal
+/// using out = hal::audio_out<mcu::spi2, {.rate = 48000 * Hz}, synth,
+///                            hal::dma<mcu::dma1, 4, 0>>;  // stm32hal, F4
 /// out::start();                       // render() every half, from the irq
 /// @endcode
 ///
