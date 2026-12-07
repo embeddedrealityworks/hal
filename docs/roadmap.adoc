@@ -337,6 +337,45 @@ QSPI/OCTOSPI, FMC, LTDC/DMA2D, ETH, SAI, DFSDM, CRYP/HASH, CORDIC/FMAC, HRTIM.
 SDIO as a `block_device` (`ip/sdio_v1.hpp`, `hal::sd_card`, host-tested on a
 card model; not in the F411 app: its pins are the LCD's). Not yet run on the board.
 
+|M24
+|Every family: core
+|stm32, stm32hal
+|The IPs every app needs, on all 23 families in stm32's database (C0, F0-F7,
+G0, G4, GB, H5, H7, L0-L5, N6, U0-U5, WB, WBA, WL), whether or not a board
+has arrived. `stm32hal/scripts/coverage.py` lists what the selectors accept
+part by part; registers named after the instance (`gpioa_moder`) resolve
+through stm32's `reg_name`. GPIO; USART/LPUART with FIFOs and split
+enabled/disabled layouts; SPI v2 (H5/H7/U5/N6); I2C; ADC v4/v5 (G4, H5, H7,
+L4, L5, U5) and its common block; DMAMUX, GPDMA, BDMA/MDMA, LPDMA; timers
+incl. basic (TIM6/7 as `periodic`) and LPTIM; FLASH (G0, G4, L0-L5, U5, WB,
+WL, C0, H5/H7 banks); PWR for each family; EXTI, SYSCFG/SBS.
+|`coverage.py` shows no MISSING family for these classes; each new IP
+host-tested on a part of a family that has it; a cross-compiled probe per
+family.
+
+|M25
+|Every family: connectivity
+|stm32hal
+|FDCAN, USB DRD (G0, U0, H5, U3), OTG HS, SDMMC, QUADSPI/OCTOSPI/XSPI and
+HSPI, FMC/FSMC, ETH, SAI, I3C, UCPD, CEC, SPDIFRX, SWPMI, MDIOS.
+|Each IP host-tested; probes compile on every family that has it.
+
+|M26
+|Every family: analog, timing, system
+|stm32hal
+|COMP, OPAMP, VREFBUF, DAC variants, SDADC, DFSDM/MDF/ADF, HRTIM, RNG,
+CRS, TAMP, LCD, DTS, CORDIC, FMAC, HSEM/IPCC (dual core), caches (ICACHE,
+DCACHE, ART), RAMCFG/RAMECC.
+|As M25.
+
+|M27
+|Every family: security, graphics, media
+|stm32hal
+|AES/SAES/CRYP, HASH, PKA, OTFDEC, GTZC/TZSC (TrustZone); LTDC, DMA2D,
+GFXMMU, JPEG, DSI, DCMI/DCMIPP/PSSI, GFXTIM. Radios (WB, WBA, WL) through
+ST's stacks; N6 NPU and video encoder last.
+|As M25.
+
 |Last
 |picohal
 |picohal, RP2040 registers
