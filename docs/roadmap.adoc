@@ -351,7 +351,10 @@ incl. basic (TIM6/7 as `periodic`) and LPTIM; FLASH (G0, G4, L0-L5, U5, WB,
 WL, C0, H5/H7 banks); PWR for each family; EXTI, SYSCFG/SBS.
 |`coverage.py` shows no MISSING family for these classes; each new IP
 host-tested on a part of a family that has it; a cross-compiled probe per
-family.
+family. *Started*: GPIO on every
+family (registers named after the instance); FLASH with 64-bit programming
+(`ip/flash_v2.hpp`: C0, G0, G4, L4, U0, WB, WL), host-tested on G474
+(`cross/hosttest/`). Left for FLASH: H5, H7, L0/L1, L5, U3/U5, WBA, WB0x/WL3x.
 
 |M25
 |Every family: connectivity
