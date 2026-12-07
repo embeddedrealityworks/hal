@@ -69,6 +69,24 @@ concept irq_i2c_bus = i2c_bus<T> and requires(T const &b, std::uint8_t addr,
   T::tx_trigger;
 };
 
+/// What an I2C target (the MCU answering at its own address) does with the
+/// controller's transfers: `received(bytes)` once a write ends (STOP or a
+/// repeated START), in the bus ISR; `requested()` for each byte the
+/// controller reads, also in the ISR.
+/// @code
+/// struct regs {
+///   static void received(std::span<std::uint8_t const> b);   // b[0] a register number...
+///   static auto requested() -> std::uint8_t;                 // the next byte out
+/// };
+/// using target = hal::i2c_target<mcu::i2c1, 0x42, regs>;     // stm32hal
+/// @endcode
+/// @tparam H the handler type.
+template <typename H>
+concept i2c_target_handler = requires(std::span<std::uint8_t const> rx) {
+  { H::received(rx) } -> std::same_as<void>;
+  { H::requested() } -> std::same_as<std::uint8_t>;
+};
+
 namespace detail {
   /// How the last async_write ended, per bus, by trigger name. Not a
   /// result<>: GCC 14 put that, keyed by a ct_string, in .rodata.

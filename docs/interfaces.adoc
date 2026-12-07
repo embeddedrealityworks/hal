@@ -97,16 +97,16 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |===
 |Peripheral |Concept |Status |STM32 |Devices
 
-|UART |`serial.hpp`: `serial_port` (have, USART v1); `serial_config` parity, stop bits, data bits, RS-485, half-duplex, LIN, IrDA, smartcard |have, M17 |USART, UART, LPUART |SC16IS752
-|I2C, SPI |`i2c.hpp`, `spi.hpp` (have) |have |I2C v1/v2, SPI v1-v3 |–
+|UART |`serial.hpp`: `serial_port` (have, USART v1); `serial_config` parity, stop bits, data bits, RS-485, half-duplex, LIN, IrDA, smartcard |have (7/8 data bits, parity, 1/2 stop, half-duplex, RS-485 on DEM parts); LIN, IrDA, smartcard later |USART, UART, LPUART |SC16IS752
+|I2C, SPI |`i2c.hpp`, `spi.hpp` (have): `async_write` (I2C v1, v2), `async_transfer` (SPI v1), `i2c_target_handler`, `spi_target_handler` |have |I2C v1/v2, SPI v1-v3 |–
 |I3C |`i3c.hpp`: `i3c_bus` |M17 |I3C (H5, U5) |I3C sensors
-|CAN, CAN FD |`can.hpp`: `can_bus` (have, bxCAN), `canfd_bus` |have |bxCAN, FDCAN |MCP2515, MCP2518FD
+|CAN, CAN FD |`can.hpp`: `can_bus` (have, bxCAN, MCP2515), `canfd_bus` |have |bxCAN, FDCAN |MCP2515 (have), MCP2518FD
 |USB device |`usb.hpp`: `usb_controller` (have, USB FS), `usb_serial` |have |USB FS, OTG FS/HS |–
 |USB host |`usb_host_controller` |M17 |OTG FS/HS, USB DRD |MAX3421E
 |USB-C PD |`usb_pd.hpp`: `pd_sink` |M17 |UCPD (G0, G4, U5) |FUSB302, STUSB4500
 |Ethernet |`ethernet.hpp`: `ethernet_mac`, `mdio_bus` |M17 |ETH (F107, F4x7, F7, H7) |ENC28J60; PHYs LAN8742, DP83848
-|1-Wire |`onewire.hpp`: `onewire_bus`, `onewire_base` (bytes, CRC-8) |M17 |UART half-duplex or a pin |DS18B20, DS2431
-|Packet radio |`radio.hpp`: `packet_radio` |M17 |SUBGHZ (WL) |nRF24L01+, SX1276, SX1262, CC1101
+|1-Wire |`onewire.hpp`: `onewire_bus`, `onewire_base` (bytes, CRC-8) |have (`hal::onewire` on a USART) |UART half-duplex or a pin |DS18B20 (have), DS2431
+|Packet radio |`radio.hpp`: `packet_radio` |have (devices) |SUBGHZ (WL) |nRF24L01+, SX1276 (have); SX1262, CC1101
 |HDMI-CEC |`cec.hpp`: `cec_bus` |M17 |CEC (F0, F4x6, F7, H7) |–
 |Camera |`camera.hpp`: `camera_port` (a stream) |M17 |DCMI, PSSI |OV7670, OV2640
 |===

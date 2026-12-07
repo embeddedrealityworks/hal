@@ -320,7 +320,12 @@ to do: RNG (no board has one).
 |`serial_config` beyond 8N1 (parity, RS-485, half-duplex), async I2C/SPI and
 target roles; MCP2515 (`can_bus`), DS18B20 (`onewire_bus`), nRF24L01,
 SX1276, BME280, MPU6050; LSM303AGR and I3G4250D moved to `sensor.hpp`.
-|Each device read on a board.
+|Each device read on a board. *Done* in code: USART 7/8 data bits,
+parity, 1/2 stop bits, half-duplex and RS-485 (DEM parts: F3, not F1/F4);
+`hal::onewire` on a half-duplex USART; I2C v2 `async_write`, SPI
+`async_transfer`; I2C (v1, v2) and SPI targets; BME280, MPU6050, DS18B20,
+MCP2515, nRF24L01+, SX1276 against datasheet examples or chip models;
+LSM303AGR and I3G4250D in SI units. Host-tested; not yet run on a board.
 
 |M23
 |Large IPs
