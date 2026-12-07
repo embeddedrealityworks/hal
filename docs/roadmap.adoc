@@ -304,7 +304,13 @@ and 2), host-tested; not yet run on a board.
 |stm32hal
 |RTC v1/v2, CRC v1/v2, RNG, `power_control` sleep and stop, `chip_info`,
 internal temperature and VREFINT, `enter_bootloader()`.
-|The F303 keeps time on VBAT; stop mode wakes on EXTI and the RTC.
+|The F303 keeps time on VBAT; stop mode wakes on EXTI and the RTC. *In code:*
+RTC v1 and v2 (LSE or LSI, alarm on EXTI 17, backup registers), PWR v1
+(sleep, stop with the clock tree restored, standby), `hal::chip` (uid, flash
+size, `enter_bootloader()` through a reset and a `.noinit` request); CRC v1
+already covers F3's CRC at its defaults; the F3-Discovery app logs the time
+and a boot count and stops on B1. Host-tested; not yet run on a board. Still
+to do: RNG (no board has one), internal temperature and VREFINT.
 
 |M22
 |Buses and chips
