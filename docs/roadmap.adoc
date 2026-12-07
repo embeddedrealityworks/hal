@@ -334,7 +334,8 @@ LSM303AGR and I3G4250D in SI units. Host-tested; not yet run on a board.
 QSPI/OCTOSPI, FMC, LTDC/DMA2D, ETH, SAI, DFSDM, CRYP/HASH, CORDIC/FMAC, HRTIM.
 |Each on the board that has it. *Started*: OTG FS as a device
 (`ip/otg_fs_v1.hpp`, host-tested); the F411 synth takes MIDI notes over it.
-Not yet run on the board.
+SDIO as a `block_device` (`ip/sdio_v1.hpp`, `hal::sd_card`, host-tested on a
+card model; not in the F411 app: its pins are the LCD's). Not yet run on the board.
 
 |Last
 |picohal

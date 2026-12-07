@@ -68,7 +68,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 
 |Flash memory |`flash.hpp`: `flash_memory` (`block_at`, `erase`, `program`, `read`) |have (F1/F3 pages, F4 sectors; W25Qxx, 24Cxx; middleware `settings` on it) |FLASH: F0/F1/F3 pages, F2/F4/F7 sectors, G0/G4/L4, H7, U5 |W25Qxx, GD25, AT45DB, MB85RS FRAM, 24Cxx/25xx EEPROM
 |Option bytes |`option_bytes` (no level 2: irreversible) |M17 |FLASH |–
-|SD / MMC |`block.hpp`: `block_device` |have |SDIO, SDMMC |SD over SPI (`sd_spi`), eMMC
+|SD / MMC |`block.hpp`: `block_device` |have (SDIO: `sd.hpp`) |SDIO, SDMMC |SD over SPI (`sd_spi`), eMMC
 |Firmware update |none: middleware `fwupdate` on `flash_memory`, `crc_unit` and a link (`serial_base`, `usb_serial`, `can_bus`) or a file |have |FLASH, CRC; bootloader at `stm32_app_offset_kb` |W25Qxx or SD card as the stage
 |Quad/octal SPI |`qspi.hpp`: `qspi_bus` |have |QUADSPI, OCTOSPI, XSPI |W25Q, IS25, APS6404
 |External memory bus |`memory.hpp`: `memory_bank`, `nand_flash` |have |FSMC, FMC |IS62 SRAM, IS42 SDRAM, NAND
