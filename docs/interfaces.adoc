@@ -87,7 +87,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |Watchdog |`watchdog.hpp` (have, IWDG, WWDG) |have |IWDG, WWDG |–
 |CRC, RNG |`crc_unit`, `random_source` |have |CRC, RNG |ATECC608
 |Chip identity, bootloader |`system.hpp`: `chip_info` (`uid`, `flash_kb`, `reset`, `enter_bootloader`) |have (F1-F4) |UID, DBGMCU, system memory |–
-|Internal sensors |`adc_internal`: temperature, supply |M17 |ADC TS, VREFINT |–
+|Internal sensors |`adc_internal`: temperature, supply |have (`internal_sensors`: F1, F3, F4) |ADC TS, VREFINT |–
 |DMA, caches, MPU |platform only; peripherals expose streams and senders |– |DMA, BDMA, MDMA, GPDMA |–
 |===
 

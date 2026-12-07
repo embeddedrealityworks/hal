@@ -308,9 +308,11 @@ internal temperature and VREFINT, `enter_bootloader()`.
 RTC v1 and v2 (LSE or LSI, alarm on EXTI 17, backup registers), PWR v1
 (sleep, stop with the clock tree restored, standby), `hal::chip` (uid, flash
 size, `enter_bootloader()` through a reset and a `.noinit` request); CRC v1
-already covers F3's CRC at its defaults; the F3-Discovery app logs the time
+already covers F3's CRC at its defaults; `hal::internal_sensors` (die
+temperature and VDDA from TS and VREFINT, ST's factory calibration on F3/F4,
+typical values on F1); the F3-Discovery app logs the time, temperature, VDDA
 and a boot count and stops on B1. Host-tested; not yet run on a board. Still
-to do: RNG (no board has one), internal temperature and VREFINT.
+to do: RNG (no board has one).
 
 |M22
 |Buses and chips
