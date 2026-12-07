@@ -294,9 +294,10 @@ middleware on `flash_memory`. Firmware update pulled forward: middleware
 a bootloader), CRC v1, `stm32_app_offset_kb` (bootloader and app linker
 scripts, VTOR), USB CDC ACM.
 |fatfs on an SD card; settings survive a reset; the F411 takes an update
-over the VCP and survives a power cut mid-install. *In code:* flash, CRC,
-W25Qxx, SD over SPI, fwupdate, CDC and the F411 bootloader, host-tested; not
-yet run on a board. Still to do: 24Cxx, the settings store.
+over the VCP and survives a power cut mid-install. *Done* in code: flash,
+CRC, W25Qxx, 24Cxx, SD over SPI, fwupdate, CDC, the F411 bootloader and
+middleware `settings` (the F411 synth keeps its pitch and mute in sectors 1
+and 2), host-tested; not yet run on a board.
 
 |M21
 |System

@@ -21,8 +21,9 @@
 /// Addresses count from the start of the memory (the internal flash's 0 is
 /// its first byte, not 0x08000000). Erase blocks may differ in size (F4
 /// sectors: 16, 64 and 128 KB), so block_at() says where a block starts and
-/// how big it is. EEPROM and FRAM erase per byte: block_at() gives size 1 and
-/// erase() is a no-op. Unlocking and locking happen inside each call.
+/// how big it is. EEPROM and FRAM need no erase, but stores expect erased
+/// bytes to read 0xFF: their erase() writes 0xFF over a block (a 24Cxx page).
+/// Unlocking and locking happen inside each call.
 /// Programming code that runs from the same flash bank stalls until done;
 /// the platform documents which banks can run while another is written.
 #include <hal/error.hpp>
