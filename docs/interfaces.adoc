@@ -101,7 +101,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |I2C, SPI |`i2c.hpp`, `spi.hpp` (have): `async_write` (I2C v1, v2), `async_transfer` (SPI v1), `i2c_target_handler`, `spi_target_handler` |have |I2C v1/v2, SPI v1-v3 |–
 |I3C |`i3c.hpp`: `i3c_bus` |M17 |I3C (H5, U5) |I3C sensors
 |CAN, CAN FD |`can.hpp`: `can_bus` (have, bxCAN, MCP2515), `canfd_bus` |have |bxCAN, FDCAN |MCP2515 (have), MCP2518FD
-|USB device |`usb.hpp`: `usb_controller` (have, USB FS), `usb_serial` |have |USB FS, OTG FS/HS |–
+|USB device |`usb.hpp`: `usb_controller` (have, USB FS and OTG FS device), `usb_serial` |have |USB FS, OTG FS/HS |–
 |USB host |`usb_host_controller` |M17 |OTG FS/HS, USB DRD |MAX3421E
 |USB-C PD |`usb_pd.hpp`: `pd_sink` |M17 |UCPD (G0, G4, U5) |FUSB302, STUSB4500
 |Ethernet |`ethernet.hpp`: `ethernet_mac`, `mdio_bus` |M17 |ETH (F107, F4x7, F7, H7) |ENC28J60; PHYs LAN8742, DP83848

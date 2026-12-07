@@ -332,7 +332,9 @@ LSM303AGR and I3G4250D in SI units. Host-tested; not yet run on a board.
 |stm32hal
 |As boards with them arrive: OTG FS/HS and USB host, FDCAN, SDIO/SDMMC,
 QSPI/OCTOSPI, FMC, LTDC/DMA2D, ETH, SAI, DFSDM, CRYP/HASH, CORDIC/FMAC, HRTIM.
-|Each on the board that has it.
+|Each on the board that has it. *Started*: OTG FS as a device
+(`ip/otg_fs_v1.hpp`, host-tested); the F411 synth takes MIDI notes over it.
+Not yet run on the board.
 
 |Last
 |picohal
