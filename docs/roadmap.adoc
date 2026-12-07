@@ -289,8 +289,14 @@ ST7789); the devices against datasheets and mock buses only.
 |stm32hal, devices, middleware
 |`flash_memory` for F1/F3 pages and F4 sectors; SD over SPI
 (`block_device`), W25Qxx, 24Cxx; a wear-levelled settings store in
-middleware on `flash_memory`.
-|fatfs on an SD card; settings survive a reset.
+middleware on `flash_memory`. Firmware update pulled forward: middleware
+`fwupdate` (stage over UART, CAN or USB CDC, or from a file; CRC; install by
+a bootloader), CRC v1, `stm32_app_offset_kb` (bootloader and app linker
+scripts, VTOR), USB CDC ACM.
+|fatfs on an SD card; settings survive a reset; the F411 takes an update
+over the VCP and survives a power cut mid-install. *In code:* flash, CRC,
+W25Qxx, SD over SPI, fwupdate, CDC and the F411 bootloader, host-tested; not
+yet run on a board. Still to do: 24Cxx, the settings store.
 
 |M21
 |System
