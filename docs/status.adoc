@@ -63,3 +63,8 @@ the MIPI DCS panel part shared by the ILI9488 and the new ST7789, SSD1306
 and SH1106 as `pixel_display`, HD44780 (PCF8574), PCA9685, WS2812 over SPI
 and FT6206, each tested on a mock bus. The F411 app is a one-voice synth
 (encoder pitch, pot volume, mute button, ST7789), not yet run on the board.
+
+M24 is done in code: the core IPs (GPIO, USART, SPI, I2C, ADC, DAC, DMA,
+timers incl. basic and LPTIM, FLASH, PWR, EXTI) on all 23 families, by
+`stm32hal/scripts/coverage.py`, host-tested on one part per new IP; LPTIM on
+H7R/S and WBA waits for register data. Not yet run on a board.

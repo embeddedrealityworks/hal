@@ -351,10 +351,19 @@ incl. basic (TIM6/7 as `periodic`) and LPTIM; FLASH (G0, G4, L0-L5, U5, WB,
 WL, C0, H5/H7 banks); PWR for each family; EXTI, SYSCFG/SBS.
 |`coverage.py` shows no MISSING family for these classes; each new IP
 host-tested on a part of a family that has it; a cross-compiled probe per
-family. *Started*: GPIO on every
-family (registers named after the instance); FLASH with 64-bit programming
-(`ip/flash_v2.hpp`: C0, G0, G4, L4, U0, WB, WL), host-tested on G474
-(`cross/hosttest/`). Left for FLASH: H5, H7, L0/L1, L5, U3/U5, WBA, WB0x/WL3x.
+family. *Done* in code: `coverage.py` lists every M24 class (GPIO, USART,
+SPI, I2C, ADC, DAC, DMA, TIM, LPTIM, FLASH, PWR, EXTI) as covered on all
+families that have it, but LPTIM on H7R/S and WBA, whose register data has
+no CFGR, CR or ARR. New since FLASH v2: `flash_pecr` (L0/L1), `flash_words`
+(H5, H7, H7R/S), `flash_cmd` (FLASH_CTRL: WB0x, WL3x); `pwr_v3` (H5, H7,
+N6), `pwr_v4` (PWRC: WB0x, WL3x; stop is sleep there); DMA requests routed
+through DMAMUX or CSELR, `dma_v3` (GPDMA, LPDMA, HPDMA), `mdma_v1`, BDMA on
+`dma_v1`; basic timers and LPTIM as `periodic`; `adc_v3` without a regulator
+(N6), `adc_v4` (WB0x, WL3x), `dac_v2` (WL3x), SSP-named SPI and TIMING-named
+I2C (WB0x, WL3x); pin interrupts through SYSTEM_CTRL (WB0x, WL3x). Host
+tests in `dma_families_test`, `families_test`, `pwr_v3_test` on new
+`cross/hosttest/` setups for WB05, WL33, N657 and H7S7. Not yet run on a
+board; no per-family cross-compiled probe.
 
 |M25
 |Every family: connectivity
