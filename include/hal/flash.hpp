@@ -23,6 +23,7 @@
 /// sectors: 16, 64 and 128 KB), so block_at() says where a block starts and
 /// how big it is. EEPROM and FRAM need no erase, but stores expect erased
 /// bytes to read 0xFF: their erase() writes 0xFF over a block (a 24Cxx page).
+/// Exception: STM32L0/L1 internal flash erases to 0x00.
 /// Unlocking and locking happen inside each call.
 /// Programming code that runs from the same flash bank stalls until done;
 /// the platform documents which banks can run while another is written.
