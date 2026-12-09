@@ -363,7 +363,11 @@ through DMAMUX or CSELR, `dma_v3` (GPDMA, LPDMA, HPDMA), `mdma_v1`, BDMA on
 I2C (WB0x, WL3x); pin interrupts through SYSTEM_CTRL (WB0x, WL3x). Host
 tests in `dma_families_test`, `families_test`, `pwr_v3_test` on new
 `cross/hosttest/` setups for WB05, WL33, N657 and H7S7. Not yet run on a
-board; no per-family cross-compiled probe.
+board. Per-family probe (`stm32hal/examples/probe*.cpp`, `cross/probe/`):
+links on F1-F4 and WB; the rest fail on RCC enables (DAC, GPIO, USART),
+I2C/SPI IRQ names, L1's ADC and the U0/WL DAC. Every compile stays under
+2.5 GiB (N6: 3.2) since stm32's clock-tree name index. Details and peak memory per class in
+`stm32hal/docs/probe.adoc`.
 
 |M25
 |Every family: connectivity
