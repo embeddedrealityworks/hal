@@ -373,7 +373,11 @@ clock-tree name index); peak memory per class and the per-family fixes in
 |stm32hal
 |FDCAN, USB DRD (G0, U0, H5, U3), OTG HS, SDMMC, QUADSPI/OCTOSPI/XSPI and
 HSPI, FMC/FSMC, ETH, SAI, I3C, UCPD, CEC, SPDIFRX, SWPMI, MDIOS.
-|Each IP host-tested; probes compile on every family that has it.
+|Each IP host-tested; probes compile on every family that has it. FDCAN
+with the fixed message RAM (C0, G0, G4, H5, L5, U3, U5: `ip/fdcan_v1.hpp`,
+`hal::canfd`, and `hal::can` for classic frames; `fdcan_test`, `probe_can`
+with bxCAN too); H7/N6's configurable message RAM not yet. The probe
+clocks H5, L5, U3, U5 from an 8 MHz HSE, FDCAN's reset kernel clock there.
 
 |M26
 |Every family: analog, timing, system

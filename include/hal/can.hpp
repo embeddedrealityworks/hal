@@ -81,8 +81,7 @@ struct canfd_config {
   CanMode mode         = CanMode::normal;                 ///< Operating mode.
 };
 
-/// A CAN FD controller: as can_bus with canfd_frame.
-/// shortcut: guessed, no FDCAN implementation yet (G4/H7 boards).
+/// A CAN FD controller: as can_bus with canfd_frame (stm32hal's FDCAN).
 /// @tparam T the controller type.
 template <typename T>
 concept canfd_bus = requires(T const &b, canfd_frame const &f, milliseconds t) {
