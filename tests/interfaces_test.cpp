@@ -32,6 +32,7 @@
 #include <hal/sensor.hpp>
 #include <hal/serial.hpp>
 #include <hal/stream.hpp>
+#include <hal/swp.hpp>
 #include <hal/system.hpp>
 #include <hal/usb_pd.hpp>
 
@@ -474,6 +475,13 @@ struct cec {
   }
 };
 static_assert(hal::cec_bus<cec>);
+struct swp {
+  static auto activate(milliseconds) -> result<> { return {}; }
+  static auto send(std::span<std::byte const>, milliseconds) -> result<> { return {}; }
+  static auto receive(std::span<std::byte>, milliseconds) -> result<std::size_t> { return 0; }
+  static void deactivate() {}
+};
+static_assert(hal::swp_link<swp>);
 
 struct otg_host {
   static void init() {}

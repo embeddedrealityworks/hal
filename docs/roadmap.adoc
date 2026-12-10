@@ -434,6 +434,12 @@ left aligned with the status bits masked, circular DMA from DR, the
 filled half to `Handler::consume`; `running()` false once sync is lost.
 `spdifrx_test` on both DMA IPs, `probe_spdifrx`. Input 0 only; no channel
 status or user data.
+SWPMI: new `hal/swp.hpp` (`swp_link`: activate, send and receive frames
+of up to 30 bytes, deactivate); `ip/swpmi_v1.hpp` (L4, H7) as
+`hal::swp<G, BitRate, ClassB>`, polled, no software buffer mode; the bit
+rate from PCLK1, the transceiver class in OR, H7's transceiver enable.
+`swpmi_test` on L432, L476, H723, H743, H7A3; `probe_swpmi`. L4+ refused:
+its part data has no SWPMI1EN. No DMA, multi-buffer, suspend or resume.
 
 |M26
 |Every family: analog, timing, system
