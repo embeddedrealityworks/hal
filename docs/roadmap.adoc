@@ -378,7 +378,9 @@ HSPI, FMC/FSMC, ETH, SAI, I3C, UCPD, CEC, SPDIFRX, SWPMI, MDIOS.
 configurable one on H7; `hal::canfd`, and `hal::can` for classic frames;
 `fdcan_test`, `probe_can` with bxCAN too). N6 and H7R/S refused: their
 message RAM address is not known. The probe clocks H5, H7, L5, U3, U5 from
-an 8 MHz HSE, FDCAN's reset kernel clock there.
+an 8 MHz HSE, FDCAN's reset kernel clock there. USB DRD as a device (C0,
+G0, H5, U0, U3: `ip/usb_drd_v1.hpp`, `usb_drd_test`, `probe_usb` with USB FS
+and OTG FS too); the 48 MHz clock is the application's.
 
 |M26
 |Every family: analog, timing, system
