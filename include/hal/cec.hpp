@@ -1,8 +1,8 @@
 #pragma once
 
 /// @file
-/// HDMI-CEC (F0, F4x6, F7, H7): short frames between devices on the HDMI
-/// bus, by logical address.
+/// HDMI-CEC (F0, F100, F373, F4x6, F7, G0, H5, H7): short frames between
+/// devices on the HDMI bus, by logical address.
 ///
 /// @code
 /// struct cec {                                          // stm32hal: CEC

@@ -421,6 +421,13 @@ received, ours sent up to three times); the dead-battery Rd released
 through PWR or G0's SYSCFG; bit timing from the kernel clock, HSI16 by
 default. `ucpd_test` with a modelled source, `probe_ucpd`. Sink only:
 no PPS, source role, extended messages or interrupts.
+CEC: `ip/cec_v1.hpp` (F0, F373, F4x6, F7, G0, H5, H7) and `ip/cec_f1.hpp`
+(F100's byte handshake) as `hal::cec<G>`, a polled `cec_bus`; CFGR takes
+ST's CMSIS layout (own address bitmask at 30:16) over F0/F3's part data;
+RCC knows `hdmi_cec`'s enable bit. The 32.768 kHz CEC clock is the
+application's. `cec_test` on both IPs, `probe_cec` (F0, F7, G0, H7, H7R/S:
+the F1, F3, F4, H5 probe parts have no CEC). One own address, no listen
+mode.
 
 |M26
 |Every family: analog, timing, system
