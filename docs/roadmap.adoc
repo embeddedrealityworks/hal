@@ -392,7 +392,11 @@ that's the reset choice, else `hal::sd_card<G, hz>`; `sd_test` on both,
 `probe_sd`. QUADSPI (`ip/quadspi_v1.hpp`: F4, F7, G4, H7, L4, WB) and
 OCTOSPI/XSPI/HSPI (`ip/octospi_v1.hpp`: L4+, L5, U5, H5, H7, U3, H7R/S, N6),
 sharing one polled indirect flow; memory-mapped reads; `qspi_test` on 11
-parts, `probe_qspi`. No DTR, alternate bytes, auto-polling or DMA.
+parts, `probe_qspi`. No DTR, alternate bytes, auto-polling or DMA. FSMC/FMC (`ip/fmc_v1.hpp`: F1, F2, F4,
+F7, G4, H5, H7, L1, L4, L5, U5): NOR/PSRAM/SRAM sub-banks with asynchronous
+timings, SDRAM (F42x, F7, H5, H7) with the JEDEC init and refresh;
+`hal::sram_bank`, `hal::sdram_bank`, `memory_config` grew the SDRAM
+geometry and timings; `fmc_test`, `probe_fmc`. No NAND, no N6.
 
 |M26
 |Every family: analog, timing, system

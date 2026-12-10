@@ -28,8 +28,8 @@
 /// };
 /// @endcode
 ///
-/// shortcut: guessed from FSMC/FMC and SDRAM datasheets, no implementation
-/// yet (no board here has the pins); revisit with the first driver.
+/// The mapped banks are host-tested only (stm32hal FSMC/FMC); no board here
+/// has the pins. shortcut: NAND guessed, no implementation yet.
 #include <hal/error.hpp>
 #include <hal/time.hpp>
 
@@ -54,6 +54,11 @@ struct memory_config {
   std::uint8_t  cas_latency = 2;      ///< SDRAM: CAS latency, clocks.
   std::uint16_t refresh_us  = 64'000; ///< SDRAM: every row refreshed within this, us.
   std::uint16_t rows        = 4096;   ///< SDRAM: rows per bank.
+  std::uint16_t columns     = 256;    ///< SDRAM: columns per row.
+  std::uint16_t row_cycle   = 70;     ///< SDRAM: tRC, ns.
+  std::uint16_t ras         = 42;     ///< SDRAM: tRAS (active to precharge), ns.
+  std::uint16_t self_refresh_exit = 70; ///< SDRAM: tXSR, ns.
+  std::uint16_t write_recovery    = 15; ///< SDRAM: tWR, ns.
 };
 
 /// NAND flash geometry.
