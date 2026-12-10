@@ -414,6 +414,13 @@ ENTDAA (the first four targets may raise IBIs), private SDR transfers,
 broadcast and direct CCCs, `ibi()`; pure-bus timings from the kernel
 clock; `i3c_test` on a modelled bus, `probe_i3c`. No target mode, HDR,
 DMA or hot-join.
+UCPD: `ip/ucpd_v1.hpp` (G0, G4, L5, U5, H5, H7R/S, N6) as
+`hal::usb_pd<G>`, a polled `pd_sink`: `offer()` from the CC voltage
+state, `request()` for a fixed supply (GoodCRC for every message
+received, ours sent up to three times); the dead-battery Rd released
+through PWR or G0's SYSCFG; bit timing from the kernel clock, HSI16 by
+default. `ucpd_test` with a modelled source, `probe_ucpd`. Sink only:
+no PPS, source role, extended messages or interrupts.
 
 |M26
 |Every family: analog, timing, system

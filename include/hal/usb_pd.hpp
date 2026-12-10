@@ -2,7 +2,7 @@
 
 /// @file
 /// USB Type-C and Power Delivery, sink side: what the cable offers, and
-/// asking a PD source for a voltage. UCPD (G0, G4, U5) or a PD chip
+/// asking a PD source for a voltage. UCPD (G0, G4, L5, U5, H5, H7R/S, N6) or a PD chip
 /// (FUSB302, STUSB4500) implements it.
 ///
 /// @code
