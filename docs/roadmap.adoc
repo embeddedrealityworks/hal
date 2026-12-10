@@ -428,6 +428,12 @@ RCC knows `hdmi_cec`'s enable bit. The 32.768 kHz CEC clock is the
 application's. `cec_test` on both IPs, `probe_cec` (F0, F7, G0, H7, H7R/S:
 the F1, F3, F4, H5 probe parts have no CEC). One own address, no listen
 mode.
+SPDIFRX: `ip/spdifrx_v1.hpp` (F446, F7, H7, H7R/S, N6) as
+`hal::audio_in<G, C, Handler, Dma>`, the first audio input: 24-bit stereo
+left aligned with the status bits masked, circular DMA from DR, the
+filled half to `Handler::consume`; `running()` false once sync is lost.
+`spdifrx_test` on both DMA IPs, `probe_spdifrx`. Input 0 only; no channel
+status or user data.
 
 |M26
 |Every family: analog, timing, system

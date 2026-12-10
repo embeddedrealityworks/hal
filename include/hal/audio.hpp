@@ -5,15 +5,15 @@
 ///
 /// @code
 /// template <auto G, hal::audio_config C, typename Handler, typename Dma>
-/// struct audio_out {                       // stm32hal: SPI-I2S (F2, F4, F7), later SAI
+/// struct audio_out {                       // stm32hal: SPI-I2S (F2, F4, F7), SAI
 ///   static constexpr hal::audio_config settings = C;
 ///   using frame_type = hal::audio_frame<C>;
 ///   static void start();                   // clocks, DMA circular, Handler::render
 ///   static void stop();
 ///   static auto running() -> bool;
 /// };
-/// // audio_in<G, C, Handler>: the same with Handler::consume (I2S/SAI in,
-/// // PDM microphones through DFSDM/MDF, S/PDIF receive).
+/// // audio_in<G, C, Handler, Dma>: the same with Handler::consume
+/// // (stm32hal: SPDIFRX; later I2S/SAI in, PDM through DFSDM/MDF).
 ///
 /// struct wm8731 {                          // devices: control over I2C
 ///   static auto init(hal::milliseconds) -> hal::result<>;
