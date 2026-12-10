@@ -1,7 +1,7 @@
 #pragma once
 
 /// @file
-/// I3C controller (H5, U5): dynamic address assignment, private transfers,
+/// I3C controller (H5, U3, N6): dynamic address assignment, private transfers,
 /// common command codes (CCC) and in-band interrupts. Legacy I2C devices on
 /// the same bus keep using i2c.hpp.
 ///

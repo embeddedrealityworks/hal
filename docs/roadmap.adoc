@@ -409,6 +409,11 @@ kernel clock (both divider styles). Circular DMA on DMA v1 and GPDMA (a
 self-linked list item), exact DMA vector names; DMA v2 now writes CIRC
 with EN (it was set while EN was 1, which the hardware ignores);
 `sai_test`, `probe_sai`. No receive, block B or synchronised blocks.
+I3C: `ip/i3c_v1.hpp` (H5, U3, N6) as `hal::i3c<G>`, a polled `i3c_bus`:
+ENTDAA (the first four targets may raise IBIs), private SDR transfers,
+broadcast and direct CCCs, `ibi()`; pure-bus timings from the kernel
+clock; `i3c_test` on a modelled bus, `probe_i3c`. No target mode, HDR,
+DMA or hot-join.
 
 |M26
 |Every family: analog, timing, system
