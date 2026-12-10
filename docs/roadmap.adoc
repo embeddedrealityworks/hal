@@ -269,7 +269,7 @@ waveforms; serial line settings; `usb_config` passed as a value. New
 |Audio
 |stm32hal, devices
 |I2S on SPI v1 (F411 with PLLI2S) as `audio_out`, DMA v2 circular; SAI
-later. PCM5102A (pins); WM8731 (`audio_codec` over I2C) waits for a board
+in M25. PCM5102A (pins); WM8731 (`audio_codec` over I2C) waits for a board
 with one.
 |A 48 kHz sine from the F411 into a PCM5102A, no clicks between halves.
 *Done* in code (transmit, controller role).
@@ -402,6 +402,13 @@ H7) behind `hal::eth<G, Phy>`, an `ethernet_mac` and `mdio_bus` both;
 polled DMA rings, PHY autonegotiation with the MAC following the agreed
 mode in `link()`; `eth_test`, `probe_eth`. MII/RMII selection, cache
 maintenance and DMA-reachable buffer placement are the application's.
+SAI: `ip/sai_v1.hpp` (F4, F7, G4, H5, H7, L4, L5, N6, U3, U5, WB) as
+`audio_out<G, C, Handler, Dma, KernelHz>`: block A controller transmit,
+I2S/justified/PCM/TDM, MCKDIV for MCLK 256 x Fs from the application's
+kernel clock (both divider styles). Circular DMA on DMA v1 and GPDMA (a
+self-linked list item), exact DMA vector names; DMA v2 now writes CIRC
+with EN (it was set while EN was 1, which the hardware ignores);
+`sai_test`, `probe_sai`. No receive, block B or synchronised blocks.
 
 |M26
 |Every family: analog, timing, system
