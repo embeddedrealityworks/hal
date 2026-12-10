@@ -396,7 +396,12 @@ parts, `probe_qspi`. No DTR, alternate bytes, auto-polling or DMA. FSMC/FMC (`ip
 F7, G4, H5, H7, L1, L4, L5, U5): NOR/PSRAM/SRAM sub-banks with asynchronous
 timings, SDRAM (F42x, F7, H5, H7) with the JEDEC init and refresh;
 `hal::sram_bank`, `hal::sdram_bank`, `memory_config` grew the SDRAM
-geometry and timings; `fmc_test`, `probe_fmc`. No NAND, no N6.
+geometry and timings; `fmc_test`, `probe_fmc`. No NAND, no N6. ETH:
+`ip/eth_v1.hpp` (F107, F2, F4, F7) and `ip/eth_v2.hpp` (the QoS MAC: H5,
+H7) behind `hal::eth<G, Phy>`, an `ethernet_mac` and `mdio_bus` both;
+polled DMA rings, PHY autonegotiation with the MAC following the agreed
+mode in `link()`; `eth_test`, `probe_eth`. MII/RMII selection, cache
+maintenance and DMA-reachable buffer placement are the application's.
 
 |M26
 |Every family: analog, timing, system
