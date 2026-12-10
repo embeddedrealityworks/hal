@@ -16,7 +16,8 @@
 /// };
 /// @endcode
 ///
-/// shortcut: guessed, no implementation yet (no board here has the IP).
+/// shortcut: host-tested only (stm32hal QUADSPI, OCTOSPI/XSPI/HSPI); no
+/// board here has the IP to try it on.
 #include <hal/error.hpp>
 #include <hal/time.hpp>
 #include <hal/units.hpp>

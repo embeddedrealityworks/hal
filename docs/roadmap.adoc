@@ -389,7 +389,10 @@ U59x/U5Ax, H5 OTG HS, H7R/S, N6) refused. SDMMC through `ip/sdio_v1.hpp`:
 v1 (F7, the SDIO layout) and v2 (L4+, L5, U5, H5, H7, U3: CMD/CLKCR
 encoding, CMDTRANS, FIFO polled without IDMA); kernel clock 48 MHz where
 that's the reset choice, else `hal::sd_card<G, hz>`; `sd_test` on both,
-`probe_sd`.
+`probe_sd`. QUADSPI (`ip/quadspi_v1.hpp`: F4, F7, G4, H7, L4, WB) and
+OCTOSPI/XSPI/HSPI (`ip/octospi_v1.hpp`: L4+, L5, U5, H5, H7, U3, H7R/S, N6),
+sharing one polled indirect flow; memory-mapped reads; `qspi_test` on 11
+parts, `probe_qspi`. No DTR, alternate bytes, auto-polling or DMA.
 
 |M26
 |Every family: analog, timing, system
