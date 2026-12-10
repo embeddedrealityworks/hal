@@ -380,7 +380,16 @@ configurable one on H7; `hal::canfd`, and `hal::can` for classic frames;
 message RAM address is not known. The probe clocks H5, H7, L5, U3, U5 from
 an 8 MHz HSE, FDCAN's reset kernel clock there. USB DRD as a device (C0,
 G0, H5, U0, U3: `ip/usb_drd_v1.hpp`, `usb_drd_test`, `probe_usb` with USB FS
-and OTG FS too); the 48 MHz clock is the application's.
+and OTG FS too); the 48 MHz clock is the application's. OTG HS as a
+full-speed device on its embedded FS PHY (F2/F4/F7 `otg_hs_global`, H7
+`otg1_hs_global`) through `ip/otg_fs_v1.hpp`, which now takes every OTG
+layout's register prefix and overrides B-valid on VBDEN cores (F7, L4, H5,
+U5, H7) instead of setting VBDEN; integrated HS PHYs (F723/F730/F733,
+U59x/U5Ax, H5 OTG HS, H7R/S, N6) refused. SDMMC through `ip/sdio_v1.hpp`:
+v1 (F7, the SDIO layout) and v2 (L4+, L5, U5, H5, H7, U3: CMD/CLKCR
+encoding, CMDTRANS, FIFO polled without IDMA); kernel clock 48 MHz where
+that's the reset choice, else `hal::sd_card<G, hz>`; `sd_test` on both,
+`probe_sd`.
 
 |M26
 |Every family: analog, timing, system
