@@ -526,6 +526,14 @@ high drive, external VLCD or MUX_SEG. DTS: `ip/dts_v1.hpp` as `hal::dts<G>`
 the factory T0/FMT0/RAMP formula. `dts_test` on H563, H7S7; `probe_dts` on
 H5, H7R/S. N6 refused: its DTS is another IP. No LSE reference,
 thresholds or interrupts.
+CORDIC, FMAC: `hal/platform/math.hpp`. `hal::cordic<G>` (`cordic_unit`,
+`ip/cordic_v1.hpp`): q1.31 sine/cosine, phase and square root (SCALE 1 at
+0.75 and over) in zero-overhead mode, precision 6. `hal::fir<G>`
+(`filter_unit`, `ip/fmac_v1.hpp`): FIR of 1 to 120 taps, polled, X1
+preloaded with N - 1 zeros so out[i] takes in[0..i]. `math_test` (with a
+model of the FMAC) on G474, GBK1, H563, H723, U585; `probe_math` on G4, GB,
+H5, U5 (H743, the H7 probe part, has neither). No IIR, DMA, gain,
+clipping, or CORDIC functions beyond those three.
 
 |M27
 |Every family: security, graphics, media

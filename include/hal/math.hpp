@@ -1,7 +1,7 @@
 #pragma once
 
 /// @file
-/// Math accelerators (G4, H7, U5): CORDIC for trigonometry and roots, FMAC
+/// Math accelerators (G4, H5, H7, U5): CORDIC for trigonometry and roots, FMAC
 /// for FIR/IIR filters. Values are q1.31 fixed point (-1 to 1); angles are
 /// q1.31 of pi (1.0 = 180 degrees).
 ///
