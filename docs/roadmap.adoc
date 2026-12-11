@@ -571,7 +571,26 @@ NMI, write protection or wait states.
 |AES/SAES/CRYP, HASH, PKA, OTFDEC, GTZC/TZSC (TrustZone); LTDC, DMA2D,
 GFXMMU, JPEG, DSI, DCMI/DCMIPP/PSSI, GFXTIM. Radios (WB, WBA, WL) through
 ST's stacks; N6 NPU and video encoder last.
-|As M25.
+|As M25. AES/SAES/CRYP: `hal::aes<G>` (`aes_cipher`,
+`hal/platform/crypto.hpp`) picks by layout: `ip/aes_v1.hpp` for the
+TinyAES IP (AES, AES1, SAES, F7's CRYP of that layout), `ip/cryp_v1.hpp` for
+the FIFO CRYP (F2, F4, F7, H7, N6). ECB, CBC, CTR, 128- or 256-bit keys,
+polled per block; the whole configuration written each run (the key kept
+in RAM), ECB/CBC decryption through key derivation (MODE 1) or preparation
+(ALGOMODE 7), DATATYPE byte so blocks pass in memory order. SAES needs the
+RNG running first. `aes_test` (a model of the unit behind the data
+registers) on F217, F423, F746, G081, G483, H573 (AES, SAES), H753, H7S7,
+L082, L476, L562, N657, U083, U385, U585 (AES, SAES), WB55, WBA55 (AES,
+SAES), WL55. L1 refused: its part data has no AES clock enable. No GCM/CCM,
+hardware keys, DMA or interrupts; no real cipher check off the chip.
+HASH: `hal::sha256<G>` (`hash_unit`, `ip/hash_v1.hpp`): SHA-256, polled,
+bytes in memory order (DATATYPE byte), NBLW for the last word, DCAL, HR0-7
+big-endian; ALGO as split bits (F4, F7, H7, L4) or the field at 17.
+`hash_test` checks against a model that runs a software SHA-256 on what
+reaches DIN (FIPS 180-2 vectors, whole and in 3-byte pieces) on F437, F746,
+H563, H573, H753, H7B3, H7S7, L4A6, L562, N657, U385, U585, WBA55. F2
+refused: no SHA-256. `probe_hash` on F7, H5, H7R/S, L5, N6, U3, U5, WBA. No
+other algorithms, HMAC, DMA or context swap.
 
 |Last
 |picohal
