@@ -231,6 +231,15 @@ struct ecc_fake {
 };
 static_assert(hal::ecc_monitor<ecc_fake>);
 
+struct ecdsa_fake {
+  static auto init(hal::milliseconds) -> hal::result<> { return {}; }
+  static auto verify(std::span<std::byte const, 32>, hal::p256_public_key const &, hal::p256_signature const &,
+                     hal::milliseconds) -> hal::result<bool> {
+    return false;
+  }
+};
+static_assert(hal::ecdsa_verifier<ecdsa_fake>);
+
 struct fdcan {
   static auto init() -> result<> { return {}; }
   static auto send(hal::canfd_frame const &, milliseconds) -> result<> { return {}; }

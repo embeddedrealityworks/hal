@@ -591,6 +591,19 @@ reaches DIN (FIPS 180-2 vectors, whole and in 3-byte pieces) on F437, F746,
 H563, H573, H753, H7B3, H7S7, L4A6, L562, N657, U385, U585, WBA55. F2
 refused: no SHA-256. `probe_hash` on F7, H5, H7R/S, L5, N6, U3, U5, WBA. No
 other algorithms, HMAC, DMA or context swap.
+PKA: `hal::ecdsa<G>` (`ecdsa_verifier`, `ip/pka_v1.hpp`): ECDSA P-256
+verification (mode 0x26), polled, after ST's HAL: EN until it reads back,
+INITOK on the newer PKA (the RNG must run first), operands least significant
+word first with one zero end word (older: L5, WB, WL) or two (newer: H5,
+H7R/S, N6, U3, U5, WBA); the result word is 0 or 0xD60D for valid. The RAM
+offsets are the CMSIS device headers' `PKA_ECDSA_VERIF_*`, two tables,
+checked against ST's cmsis_device repositories for all nine families.
+`pka_test` checks operand placement, MODE, the end words and the result code
+against a model on H573, H7S7, L562, N657, U385, U585, WB55, WBA55, WL55.
+`probe_pka` on H7R/S, L5, N6, U3, U5, WB, WBA, WL (the H5 probe part, H563,
+has no PKA). WB0x's PKA is another IP: not covered. No signing, RSA, other
+curves or interrupts; the verification math itself is not checked off the
+chip.
 
 |Last
 |picohal

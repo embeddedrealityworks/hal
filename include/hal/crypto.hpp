@@ -1,7 +1,8 @@
 #pragma once
 
 /// @file
-/// Crypto accelerators: AES (CRYP, AES, SAES) and hashing (HASH).
+/// Crypto accelerators: AES (CRYP, AES, SAES), hashing (HASH) and ECDSA
+/// verification (PKA).
 ///
 /// @code
 /// struct aes {                                            // stm32hal
@@ -15,10 +16,18 @@
 ///   static auto update(std::span<std::byte const>, hal::milliseconds) -> hal::result<>;
 ///   static auto finish(hal::milliseconds) -> hal::result<std::array<std::byte, 32>>;
 /// };
+/// struct ecdsa {                                         // stm32hal: PKA
+///   static auto init(hal::milliseconds) -> hal::result<>;
+///   static auto verify(std::span<std::byte const, 32> hash, hal::p256_public_key const &,
+///                      hal::p256_signature const &, hal::milliseconds) -> hal::result<bool>;
+/// };
 /// @endcode
 ///
-/// shortcut: no GCM/CCM (needs tag handling), HMAC or PKA (RSA/ECC); add
-/// them with a protocol that uses them (TLS, signed firmware).
+/// ECDSA verifies a signature over NIST P-256 (signed firmware, TLS
+/// certificates); all values big-endian, as in X.509 and SEC 1.
+///
+/// shortcut: no GCM/CCM (needs tag handling), HMAC, RSA or ECDSA signing;
+/// add them with a protocol that uses them (TLS, signed firmware).
 #include <hal/error.hpp>
 #include <hal/time.hpp>
 
@@ -54,6 +63,28 @@ concept hash_unit = requires(T const &h, std::span<std::byte const> in, millisec
   { h.begin() } -> std::same_as<void>;
   { h.update(in, t) } -> std::same_as<result<>>;
   { h.finish(t) } -> std::same_as<result<std::array<std::byte, 32>>>;
+};
+
+/// A P-256 public key: the point (x, y), 32 big-endian bytes each.
+struct p256_public_key {
+  std::array<std::byte, 32> x{}; ///< X coordinate.
+  std::array<std::byte, 32> y{}; ///< Y coordinate.
+};
+
+/// A P-256 ECDSA signature (r, s), 32 big-endian bytes each.
+struct p256_signature {
+  std::array<std::byte, 32> r{}; ///< r.
+  std::array<std::byte, 32> s{}; ///< s.
+};
+
+/// ECDSA P-256 verification: `init(t)`, `verify(hash, key, signature, t)`;
+/// true for a valid signature, false for any other.
+/// @tparam T the verifier type.
+template <typename T>
+concept ecdsa_verifier = requires(T const &v, std::span<std::byte const, 32> h, p256_public_key const &k,
+                                  p256_signature const &s, milliseconds t) {
+  { v.init(t) } -> std::same_as<result<>>;
+  { v.verify(h, k, s, t) } -> std::same_as<result<bool>>;
 };
 
 } // namespace erworks::hal
