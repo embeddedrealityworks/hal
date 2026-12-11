@@ -453,7 +453,15 @@ F7 refused: its part data has no MDIOS clock enable. No interrupts.
 |COMP, OPAMP, VREFBUF, DAC variants, SDADC, DFSDM/MDF/ADF, HRTIM, RNG,
 CRS, TAMP, LCD, DTS, CORDIC, FMAC, HSEM/IPCC (dual core), caches (ICACHE,
 DCACHE, ART), RAMCFG/RAMECC.
-|As M25.
+|As M25. COMP: `ip/comp_v1.hpp` as `hal::comparator<G, N, C>`
+(`analog_comparator`), one driver for every layout, found by register and
+field name: a CSR per comparator (F3, G0, G4, L0, L4, L5, U0, U3, U5, WB,
+WBA, WL), CFGRn with the output in SR (H5, H7; H5's plus selection split
+into bits, H503's bit 0 in CFGR2), one CSR shared by two (F0, L1). EN, the
+minus and plus selections and the polarity by read-modify-write; the clock
+from COMPEN, COMP12EN or SYSCFGEN (none on WB, WL). `comp_test` on 23 parts,
+`probe_comp` on 17 families (H563, the H5 probe part, has none). No
+hysteresis, blanking, power mode, window mode or interrupt.
 
 |M27
 |Every family: security, graphics, media

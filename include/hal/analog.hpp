@@ -1,11 +1,11 @@
 #pragma once
 
 /// @file
-/// On-chip analog front end: comparators and op-amps (F3, G4, L4).
+/// On-chip analog front end: comparators and op-amps.
 ///
 /// @code
-/// template <auto G, hal::comparator_config C>
-/// struct comparator {                 // stm32hal: COMPx
+/// template <auto G, unsigned N, hal::comparator_config C>
+/// struct comparator {                 // stm32hal: comparator N of COMP (every family with one)
 ///   static void init();
 ///   static auto output() -> bool;     // plus input above minus input
 /// };
