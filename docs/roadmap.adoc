@@ -543,6 +543,16 @@ WL. WBA refused (LOCKID, security). `hal::ipcc<G>` (`ip/ipcc_v1.hpp`):
 CPU1's side, channels 1 to 6, polled; the three spellings of C1TOC2SR;
 tested on WB55, WL55; `probe_ipcc` on WB, WL. No interrupts, two-step
 locks, CPU2 side of IPCC or half-duplex channels.
+Caches: `cache` in `hal/system.hpp` (`enable`, `disable`, `flush`:
+written back, then emptied); `ip/cache_v1.hpp` as `hal::icache<G>`
+(CACHEINV), `hal::dcache<G>` (write-back: flush is clean-and-invalidate
+over the whole range, disable flushes first) and `hal::art<G>` (FLASH ACR's
+PRFTEN/PRFTBE, ICEN, DCEN, ARTEN with the reset pulse, or H7's ART block).
+`cache_test` on C071, F072, F103, F217, F303, F411, F746, G0B1, G474, GBK1,
+H563 (ICACHE, DCACHE), L073, L152, L476, U083, U385, U585 (ICACHE, DCACHE),
+WB55, WBA55, WL55; `probe_cache` on every family with an accelerator,
+`probe_icache`, `probe_dcache` where enabled. H7's ART block (H745 CM4) is
+neither compiled nor tested here. No monitors, regions or by-address maintenance.
 
 |M27
 |Every family: security, graphics, media

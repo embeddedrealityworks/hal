@@ -217,6 +217,13 @@ struct box {
 };
 static_assert(hal::mailbox<box>);
 
+struct cache_fake {
+  static void enable() {}
+  static void disable() {}
+  static void flush() {}
+};
+static_assert(hal::cache<cache_fake>);
+
 struct fdcan {
   static auto init() -> result<> { return {}; }
   static auto send(hal::canfd_frame const &, milliseconds) -> result<> { return {}; }

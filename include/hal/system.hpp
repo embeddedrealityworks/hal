@@ -15,6 +15,14 @@
 ///
 /// Useful for a USB serial number string (uid) and a "firmware update"
 /// menu entry (enter_bootloader).
+///
+/// @code
+/// struct icache {                                      // stm32hal: ICACHE, DCACHE, flash ART
+///   static void enable();
+///   static void disable();
+///   static void flush();                               // dirty lines written back, all dropped
+/// };
+/// @endcode
 #include <array>
 #include <concepts>
 #include <cstdint>
@@ -30,6 +38,17 @@ concept chip_info = requires(T const &c) {
   { c.flash_kb() } -> std::same_as<std::uint32_t>;
   { c.reset() } -> std::same_as<void>;
   { c.enter_bootloader() } -> std::same_as<void>;
+};
+
+/// A cache or flash accelerator: `enable()`, `disable()`, `flush()` (written
+/// back where it holds writes, then emptied: after the memory behind it
+/// changed, or before another bus master reads it).
+/// @tparam T the cache type.
+template <typename T>
+concept cache = requires(T const &c) {
+  { c.enable() } -> std::same_as<void>;
+  { c.disable() } -> std::same_as<void>;
+  { c.flush() } -> std::same_as<void>;
 };
 
 } // namespace erworks::hal
