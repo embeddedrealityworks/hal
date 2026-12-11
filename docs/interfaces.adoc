@@ -37,7 +37,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 
 |I2S / SAI out, S/PDIF in |`audio.hpp`: `audio_port` (a stream); `audio_config` rate, bits, channels, format, role, MCLK |have (`audio_out`: SPI-I2S, SAI; `audio_in`: SPDIFRX) |SPI-I2S (F2, F4, F7), SAI (F4x7+, F7, G4, H5, H7, L4, L5, U3, U5, WB), SPDIFRX (F446, F7, H7, H7R/S, N6) |PCM5102A, CS4344, UDA1334 (pins only: PCM5102A FMT low, XSMT high, SCK to GND)
 |Codec control |`audio_codec`: `init`, `volume(dB)`, `mute`, `input`, `power` |M17 |– |WM8731, CS43L22, SGTL5000, TLV320AIC3204, WM8960
-|PDM microphones |`audio_port` in |M17 |DFSDM (F7, H7, L4), MDF/ADF (U5, H5) |MP34DT01
+|PDM microphones |`audio_port` in |have (`hal::audio_in` on DFSDM: F4, H7, L4, L5; MDF/ADF: H5, H7R/S, N6, U3, U5) |DFSDM, MDF, ADF |MP34DT01
 |S/PDIF in |`audio_port` in |M17 |SPDIFRX (F4x6, F7, H7) |–
 |===
 
@@ -50,7 +50,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |Quadrature encoder |`timer.hpp`: `quadrature_encoder` |M17 |TIM encoder mode, LPTIM (L4, G4) |rotary encoders on pins
 |PWM |`pwm_output` (have); `complementary_pwm`, `one_pulse` |have, M17 |TIM, HRTIM (F334, G4, H7) |PCA9685 (same names with a timeout and `result<>`: bus errors), TLC5940
 |Pin interrupts |`exti.hpp`: `pin_interrupt` |have |EXTI |–
-|ADC |`adc_device` (have, ADC v1); `adc_stream` scans (`adc_scan_config.order`, `frames`), `adc_internal` |have, M17 |ADC v1-v4, SDADC |ADS1115, MCP3208, ADS131M04, MCP3564
+|ADC |`adc_device` (have, ADC v1-v4, `hal::sdadc` on F37x); `adc_stream` scans (`adc_scan_config.order`, `frames`), `adc_internal` |have, M17 |ADC v1-v4, SDADC |ADS1115, MCP3208, ADS131M04, MCP3564
 |Character display |`display.hpp`: `text_display` |M17 |– |HD44780, MAX7219, HT16K33
 |Pixel display |`pixel_display` (`rgb565`, `rgb888`, `mono`) |M17 |– |SSD1306, ILI9488 (have), SH1106, SSD1309, ST7789, ST7735, ILI9341, GC9A01, SSD1680 e-paper
 |LCD-TFT controller |`framebuffer_display` |M17 |LTDC (F429, F7, H7, U5), DSI |panels on pins

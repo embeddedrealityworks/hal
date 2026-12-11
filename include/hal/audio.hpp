@@ -13,7 +13,7 @@
 ///   static auto running() -> bool;
 /// };
 /// // audio_in<G, C, Handler, Dma>: the same with Handler::consume
-/// // (stm32hal: SPDIFRX; later I2S/SAI in, PDM through DFSDM/MDF).
+/// // (stm32hal: SPDIFRX; a PDM microphone on DFSDM, MDF, ADF; later I2S/SAI in).
 ///
 /// struct wm8731 {                          // devices: control over I2C
 ///   static auto init(hal::milliseconds) -> hal::result<>;

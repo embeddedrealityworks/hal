@@ -478,6 +478,23 @@ U3, U5: above 80 and 160 MHz), waits for DACxRDY, and puts G4's pinless
 DAC3/DAC4 in MCR mode 3. `dac_test` on 18 parts, G474 also with DAC1 at 170
 MHz and DAC3 at 60 and 120 MHz; `probe_dac` rebuilt on G4, GB, H5, U3, U5, L4. No triggers,
 DMA, sample-and-hold or user trimming.
+SDADC: `ip/sdadc_v1.hpp` as `hal::sdadc<G, C>` (`adc_device`, F37x):
+16 bits in single-ended offset mode, gain 1, one injected conversion per
+`convert()`; SDPRE for 0.5 to 6 MHz, PWR ENSDx, REFV from the config.
+`sdadc_test` on F373; `probe_sdadc` compiles on F373 (not the F3 probe
+part, F303, which has none; F373's SYSCFG is `syscfg_comp_opamp`, which
+`mcu::exticr` doesn't take, so the whole probe doesn't link there). No
+calibration, differential mode or gain.
+DFSDM, MDF, ADF: a PDM microphone as `audio_in` (mono, 24-bit, DMA halves
+to `Handler::consume`): `ip/dfsdm_v1.hpp` (F4, H7, L4, L5; CKOUT, channel
+0, filter 0 sinc4) and `ip/mdf_v1.hpp` (MDF and ADF: H5, H7R/S, N6, U3,
+U5; CCK0, SITF0, filter 0 sinc4, reshape filter off, high-pass on), the
+microphone clock (1 to 3.25 MHz) and decimation planned from the reset
+kernel clock for the rate within 0.5%. `pdm_test` on F413, H743, H7S7,
+H5E5 (MDF and ADF), L476, L562, N657, U385, U585 (MDF and ADF);
+`probe_pdm` on H7, H7R/S, L4, L5, N6, U3, U5. F7 refused: its part data
+has no DFSDM clock enable. One microphone; no stereo pair, MDF scale as
+remembered from the gain table.
 
 |M27
 |Every family: security, graphics, media
