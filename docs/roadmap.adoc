@@ -553,6 +553,17 @@ H563 (ICACHE, DCACHE), L073, L152, L476, U083, U385, U585 (ICACHE, DCACHE),
 WB55, WBA55, WL55; `probe_cache` on every family with an accelerator,
 `probe_icache`, `probe_dcache` where enabled. H7's ART block (H745 CM4) is
 neither compiled nor tested here. No monitors, regions or by-address maintenance.
+RAMCFG, RAMECC: `ecc_status` and `ecc_monitor` in `hal/system.hpp`
+(`init`, `status`: corrected, uncorrected, address; `clear`);
+`ip/ramcfg_v1.hpp`. `hal::ramcfg<G, N>` for SRAM N (registers MNxx, RAMNxx
+or AXISRAMNxx by part): ECC through ECCKEYR and ECCE with ALE (H5, U5
+SRAM2 and up), parity through PARKEYR and PCE (U3) or by option byte (WBA:
+ALE only), status from ISR with SEAR/DEAR/PEAR, ICR; `erase()` through
+ERKEYR and SRAMER on every SRAM (N6: erase only). `hal::ramecc<G, N>` (H7,
+also where the block is named ramcfg, H7R/S): ECCELEN, SR with FAR, SR
+cleared. `ram_ecc_test` on H563, H723, H743, H7A3, H7S7, N657, U385, U585,
+WBA55; `probe_ram_ecc` on H5, H7, H7R/S, N6, U3, U5, WBA. No interrupts or
+NMI, write protection or wait states.
 
 |M27
 |Every family: security, graphics, media

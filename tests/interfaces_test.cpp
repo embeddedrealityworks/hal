@@ -224,6 +224,13 @@ struct cache_fake {
 };
 static_assert(hal::cache<cache_fake>);
 
+struct ecc_fake {
+  static void init() {}
+  static auto status() -> hal::ecc_status { return {}; }
+  static void clear() {}
+};
+static_assert(hal::ecc_monitor<ecc_fake>);
+
 struct fdcan {
   static auto init() -> result<> { return {}; }
   static auto send(hal::canfd_frame const &, milliseconds) -> result<> { return {}; }

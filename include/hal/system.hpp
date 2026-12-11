@@ -22,6 +22,11 @@
 ///   static void disable();
 ///   static void flush();                               // dirty lines written back, all dropped
 /// };
+/// struct sram2_ecc {                                   // stm32hal: RAMCFG, RAMECC
+///   static void init();                                // checking (and latching) on
+///   static auto status() -> hal::ecc_status;
+///   static void clear();
+/// };
 /// @endcode
 #include <array>
 #include <concepts>
@@ -38,6 +43,25 @@ concept chip_info = requires(T const &c) {
   { c.flash_kb() } -> std::same_as<std::uint32_t>;
   { c.reset() } -> std::same_as<void>;
   { c.enter_bootloader() } -> std::same_as<void>;
+};
+
+/// What an ECC or parity check of a memory has seen since the last clear().
+struct ecc_status {
+  bool          corrected   = false; ///< A single-bit error, fixed on read.
+  bool          uncorrected = false; ///< A double-bit (or parity) error: the data is bad.
+  std::uint32_t address     = 0;     ///< Where the last one was, when the part latches it.
+
+  /// Field by field.
+  friend constexpr auto operator==(ecc_status const &, ecc_status const &) -> bool = default;
+};
+
+/// A memory's error checking: `init()`, `status()`, `clear()`.
+/// @tparam T the monitor type.
+template <typename T>
+concept ecc_monitor = requires(T const &m) {
+  { m.init() } -> std::same_as<void>;
+  { m.status() } -> std::same_as<ecc_status>;
+  { m.clear() } -> std::same_as<void>;
 };
 
 /// A cache or flash accelerator: `enable()`, `disable()`, `flush()` (written

@@ -125,6 +125,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |Voltage reference |`analog.hpp`: `voltage_reference` |have (`hal::vrefbuf`: G0, G4, H5, H7, L4, L5, N6, U0, U3, U5, WB, WL) |VREFBUF |–
 |Sensors |`sensor.hpp`: `temperature_sensor`, `pressure_sensor`, `humidity_sensor`, `accelerometer`, `gyroscope`, `magnetometer`, `light_sensor` (mp-units results) |M17 |internal temperature, DTS (`hal::dts`: H5, H7R/S) |LSM303AGR, I3G4250D (have), BME280, SHT3x, MPU6050, ICM-42688, LSM6DSO, BH1750, VEML7700
 |Crypto |`crypto.hpp`: `aes_cipher` (ECB, CBC, CTR), `hash_unit` (SHA-256) |M17 |CRYP, AES, SAES, HASH |ATECC608
+|RAM ECC |`system.hpp`: `ecc_monitor`, `ecc_status` |have (`hal::ramcfg`: H5, N6, U3, U5, WBA; `hal::ramecc`: H7) |RAMCFG, RAMECC |–
 |Caches |`system.hpp`: `cache` |have (`hal::art`: FLASH ACR on all but H7, L5, N6; `hal::icache`, `hal::dcache`) |ART, ICACHE, DCACHE |–
 |Multicore |`multicore.hpp`: `hardware_semaphore`, `mailbox` |have (`hal::hsem`: H7, WB, WL; `hal::ipcc`: WB, WL) |HSEM, IPCC |–
 |Math |`math.hpp`: `cordic_unit`, `filter_unit` |have (`hal::cordic`, `hal::fir`: G4, GB, H5, H7, U5) |CORDIC, FMAC (G4, H5, H7, U5) |–
