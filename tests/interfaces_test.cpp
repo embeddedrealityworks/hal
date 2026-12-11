@@ -193,6 +193,14 @@ struct bkp_regs {
 };
 static_assert(hal::backup_registers<bkp_regs>);
 
+struct glass {
+  static constexpr unsigned coms = 4, segments = 32;
+  static auto init(hal::milliseconds) -> hal::result<> { return {}; }
+  static void set(unsigned, std::uint64_t) {}
+  static auto update(hal::milliseconds) -> hal::result<> { return {}; }
+};
+static_assert(hal::segment_display<glass>);
+
 struct fdcan {
   static auto init() -> result<> { return {}; }
   static auto send(hal::canfd_frame const &, milliseconds) -> result<> { return {}; }

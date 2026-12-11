@@ -514,6 +514,18 @@ as `hal::tamp<G>`, BKPxR by number, init() lifting PWR DBP wherever the
 part keeps it; `tamp_test` on G0B1, G474, H563, H7S7, L562, N657, U083,
 U385, U585, WBA55, WL55. No tamper detection, monotonic counter or
 RNG interrupt. Probes `probe_rng`, `probe_crs`, `probe_tamp`.
+LCD: `segment_display` in `hal/display.hpp` (`coms`, `segments`, `init`,
+`set(com, bits)`, `update`); `ip/lcd_v1.hpp` as `hal::lcd<G, C>`: 1 to 8
+COMs, bias 1/2 to 1/4, PS/DIV for the frame rate from the RTC clock, CC and
+PON from the config, the internal step-up converter; the three RAM layouts
+(RAM_COMx_0/1, RAM_COMx, RAMn) by name; update() through UDR/UDD.
+`lcd_test` on L152, L433, L476, U083, WB55, WL33; `probe_lcd` on L1, L4,
+U0, WB, WL3. L0 refused: its part data has no LCDEN. No blink, dead time,
+high drive, external VLCD or MUX_SEG. DTS: `ip/dts_v1.hpp` as `hal::dts<G>`
+(`temperature_sensor`), software-started, counted against the APB clock,
+the factory T0/FMT0/RAMP formula. `dts_test` on H563, H7S7; `probe_dts` on
+H5, H7R/S. N6 refused: its DTS is another IP. No LSE reference,
+thresholds or interrupts.
 
 |M27
 |Every family: security, graphics, media

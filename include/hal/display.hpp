@@ -2,7 +2,8 @@
 
 /// @file
 /// Displays: pixel panels on SPI/I2C/parallel, character modules, LCD-TFT
-/// controllers with a frame buffer in RAM, 2D blitters, and touch panels.
+/// controllers with a frame buffer in RAM, segment LCD glass, 2D blitters,
+/// and touch panels.
 ///
 /// @code
 /// struct st7789 {                                // devices
@@ -105,6 +106,19 @@ concept text_display = requires(T const &d, std::uint8_t col, std::uint8_t row,
   { d.clear(t) } -> std::same_as<result<>>;
   { d.cursor(col, row, t) } -> std::same_as<result<>>;
   { d.write(s, t) } -> std::same_as<result<>>;
+};
+
+/// Segment LCD glass (LCD controller): static `coms`, `segments`, and
+/// `init`, `set(com, segment bits)` into a RAM copy, `update` showing it at
+/// the next frame.
+/// @tparam T the display type.
+template <typename T>
+concept segment_display = requires(T const &d, unsigned com, std::uint64_t bits, milliseconds t) {
+  { T::coms } -> std::convertible_to<unsigned>;
+  { T::segments } -> std::convertible_to<unsigned>;
+  { d.init(t) } -> std::same_as<result<>>;
+  { d.set(com, bits) } -> std::same_as<void>;
+  { d.update(t) } -> std::same_as<result<>>;
 };
 
 /// An LCD-TFT controller (LTDC): `init()`, `show(frame buffer)` takes effect
