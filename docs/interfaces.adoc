@@ -128,6 +128,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |RAM ECC |`system.hpp`: `ecc_monitor`, `ecc_status` |have (`hal::ramcfg`: H5, N6, U3, U5, WBA; `hal::ramecc`: H7) |RAMCFG, RAMECC |–
 |Caches |`system.hpp`: `cache` |have (`hal::art`: FLASH ACR on all but H7, L5, N6; `hal::icache`, `hal::dcache`) |ART, ICACHE, DCACHE |–
 |Multicore |`multicore.hpp`: `hardware_semaphore`, `mailbox` |have (`hal::hsem`: H7, WB, WL; `hal::ipcc`: WB, WL) |HSEM, IPCC |–
+|TrustZone |– (platform only: `hal::tzsc<G>::secure<"name">`, `::privileged<"name">`) |have (`hal::tzsc`: H5, L5, U3, U5, WBA) |GTZC TZSC |–
 |Math |`math.hpp`: `cordic_unit`, `filter_unit` |have (`hal::cordic`, `hal::fir`: G4, GB, H5, H7, U5) |CORDIC, FMAC (G4, H5, H7, U5) |–
 |===
 

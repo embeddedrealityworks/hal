@@ -615,6 +615,17 @@ sequence against a model on H573, H735, H7B3, L562, U585. `probe_otfdec` on
 L5 and U5 (the H5 and H7 probe parts, H563 and H743, have none). H7R/S's
 part data has no OTFDEC. No enciphering mode, proprietary cipher, privilege
 or interrupts.
+GTZC: `hal::tzsc<G>` (`platform/trustzone.hpp`, `ip/gtzc_v1.hpp`): a
+peripheral's secure and privileged attributes, by name
+(`secure<"usart2">(true)`): the field "<name>sec"/"<name>priv" (or
+"<name>_regsec") found in SECCFGR1-3/PRIVCFGR1-3 at compile time, so the
+peripheral need not be enabled. Each write reads back: a secure write with
+TrustZone off or from the non-secure side is ignored by the chip and gives
+Error::denied. No hal concept: the attributes are ST's. `trustzone_test` on
+H563, H573, L562, U385, U585, WBA55 (one bit moves, the register is found,
+the register-port names, an ignored write). No MPCBB (SRAM blocks), MPCWM
+(external memory), TZIC flags or lock; U5's GTZC2 is reachable as
+`tzsc<mcu::gtzc2_tzsc>` but untested.
 
 |Last
 |picohal
