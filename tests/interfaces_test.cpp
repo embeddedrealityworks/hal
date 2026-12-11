@@ -179,6 +179,12 @@ struct amp {
 };
 static_assert(hal::analog_opamp<amp>);
 
+struct vref {
+  static auto init() -> result<> { return {}; }
+  static void off() {}
+};
+static_assert(hal::voltage_reference<vref>);
+
 struct fdcan {
   static auto init() -> result<> { return {}; }
   static auto send(hal::canfd_frame const &, milliseconds) -> result<> { return {}; }

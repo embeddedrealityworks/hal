@@ -467,6 +467,11 @@ follower, PGA x2 to x16 or external, and the plus selection, through VM_SEL
 (F3, G4, H5, H7) or OPAMODE (L4, L5, U0, U3, U5); L1 powers up through
 OPAxPD, external mode only. `opamp_test` on 15 parts, `probe_opamp` on 10
 families. Factory trim only; no calibration, high-speed or low-power mode.
+VREFBUF: `voltage_reference` in `hal/analog.hpp` (`init()` drives VREF+
+once ready, `off()` leaves it to an external reference); `ip/vrefbuf_v1.hpp`
+as `hal::vrefbuf<G, C>`, the scale a VRS number (its voltage differs by
+family). `vrefbuf_test` on 14 parts, `probe_vrefbuf` on 13 families.
+Factory trim kept; no hold mode.
 
 |M27
 |Every family: security, graphics, media

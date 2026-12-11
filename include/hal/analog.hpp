@@ -1,7 +1,7 @@
 #pragma once
 
 /// @file
-/// On-chip analog front end: comparators and op-amps.
+/// On-chip analog front end: comparators, op-amps and the voltage reference.
 ///
 /// @code
 /// template <auto G, unsigned N, hal::comparator_config C>
@@ -13,10 +13,17 @@
 /// struct opamp {                      // stm32hal: op-amp N of OPAMP (every family with one)
 ///   static void init();
 /// };
+/// template <auto G, hal::vref_config C>
+/// struct vref {                       // stm32hal: VREFBUF
+///   static auto init() -> hal::result<>; // buffer on, VREF+ driven; Error::timeout: never ready
+///   static void off();                   // VREF+ high impedance, for an external reference
+/// };
 /// @endcode
 ///
 /// Inputs and outputs are pins in analog mode, set by the app; the input
 /// choice is a platform number from the reference manual's mux table.
+#include <hal/error.hpp>
+
 #include <concepts>
 #include <cstdint>
 
@@ -47,11 +54,24 @@ concept analog_comparator = requires(T const &c) {
   { c.output() } -> std::same_as<bool>;
 };
 
+/// Voltage reference buffer settings.
+struct vref_config {
+  std::uint8_t scale = 0; ///< The output voltage: a scale number from the reference manual (VRS).
+};
+
 /// An op-amp: `init()` and it runs.
 /// @tparam T the op-amp type.
 template <typename T>
 concept analog_opamp = requires(T const &o) {
   { o.init() } -> std::same_as<void>;
+};
+
+/// A voltage reference: `init()` drives VREF+ once ready, `off()` releases it.
+/// @tparam T the reference type.
+template <typename T>
+concept voltage_reference = requires(T const &r) {
+  { r.init() } -> std::same_as<result<>>;
+  { r.off() } -> std::same_as<void>;
 };
 
 } // namespace erworks::hal
