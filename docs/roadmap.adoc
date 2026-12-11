@@ -604,6 +604,17 @@ against a model on H573, H7S7, L562, N657, U385, U585, WB55, WBA55, WL55.
 has no PKA). WB0x's PKA is another IP: not covered. No signing, RSA, other
 curves or interrupts; the verification math itself is not checked off the
 chip.
+OTFDEC: `hal::otfdec<G>` (`memory_decryptor`, `ip/otfdec_v1.hpp`): four
+regions of the OCTOSPI map read AES-128-CTR decrypted, after ST's HAL:
+REG_EN off, MODE 2 (instruction and data), KEYR0-3, the unit's KEYCRC
+checked against ST's key CRC (Error::crc), nonce, range, VERSION, REG_EN;
+optional CONFIGLOCK and KEYLOCK (a locked region is Error::denied). H7 has
+no OTFDEC clock enable in its part data: the OCTOSPI's clock serves.
+`otfdec_test` checks the CRC port against ST's function and the register
+sequence against a model on H573, H735, H7B3, L562, U585. `probe_otfdec` on
+L5 and U5 (the H5 and H7 probe parts, H563 and H743, have none). H7R/S's
+part data has no OTFDEC. No enciphering mode, proprietary cipher, privilege
+or interrupts.
 
 |Last
 |picohal

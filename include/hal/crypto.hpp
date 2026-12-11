@@ -21,7 +21,15 @@
 ///   static auto verify(std::span<std::byte const, 32> hash, hal::p256_public_key const &,
 ///                      hal::p256_signature const &, hal::milliseconds) -> hal::result<bool>;
 /// };
+/// struct otfdec {                                        // stm32hal: OTFDEC
+///   static auto region(std::uint8_t n, hal::decrypt_region const &) -> hal::result<>; // n: 0-3
+///   static void disable(std::uint8_t n);
+/// };
 /// @endcode
+///
+/// A decrypt region makes reads of an external memory-mapped flash range
+/// come out decrypted (AES-CTR, on the fly), so firmware or assets can live
+/// there encrypted.
 ///
 /// ECDSA verifies a signature over NIST P-256 (signed firmware, TLS
 /// certificates); all values big-endian, as in X.509 and SEC 1.
@@ -75,6 +83,29 @@ struct p256_public_key {
 struct p256_signature {
   std::array<std::byte, 32> r{}; ///< r.
   std::array<std::byte, 32> s{}; ///< s.
+};
+
+/// One on-the-fly decryption region: the address range (inclusive, as mapped
+/// on the bus), the 64-bit nonce and 16-bit version that seed the keystream,
+/// and the 128-bit AES key. Words as ST's HAL takes them: key[0] is bits
+/// 31:0, nonce[0] bits 31:0. lock locks the region's configuration and key
+/// until reset.
+struct decrypt_region {
+  std::uint32_t                start{};   ///< First byte.
+  std::uint32_t                end{};     ///< Last byte.
+  std::array<std::uint32_t, 2> nonce{};   ///< Nonce.
+  std::uint16_t                version{}; ///< Firmware version.
+  std::array<std::uint32_t, 4> key{};     ///< AES-128 key.
+  bool                         lock{};    ///< Lock until reset.
+};
+
+/// On-the-fly memory decryption: `region(n, r)` (Error::crc for a key the
+/// unit did not take, Error::denied for a locked region), `disable(n)`.
+/// @tparam T the decryptor type.
+template <typename T>
+concept memory_decryptor = requires(T const &d, std::uint8_t n, decrypt_region const &r) {
+  { d.region(n, r) } -> std::same_as<result<>>;
+  d.disable(n);
 };
 
 /// ECDSA P-256 verification: `init(t)`, `verify(hash, key, signature, t)`;

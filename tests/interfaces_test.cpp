@@ -240,6 +240,12 @@ struct ecdsa_fake {
 };
 static_assert(hal::ecdsa_verifier<ecdsa_fake>);
 
+struct otfdec_fake {
+  static auto region(std::uint8_t, hal::decrypt_region const &) -> hal::result<> { return {}; }
+  static void disable(std::uint8_t) {}
+};
+static_assert(hal::memory_decryptor<otfdec_fake>);
+
 struct fdcan {
   static auto init() -> result<> { return {}; }
   static auto send(hal::canfd_frame const &, milliseconds) -> result<> { return {}; }
