@@ -119,7 +119,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |Peripheral |Concept |Status |STM32 |Devices
 
 |DAC |`dac_device` (have, DAC v1); `dac_stream` waveforms |have, M17 |DAC v1, v2 |MCP48xx/49xx (have), MCP4725, DAC8565
-|Comparator, op-amp |`analog.hpp` |have (`hal::comparator`: F0, F3, G0, G4, H5, H7, L0, L1, L4, L5, U0, U3, U5, WB, WBA, WL) |COMP, OPAMP |–
+|Comparator, op-amp |`analog.hpp` |have (`hal::comparator`: F0, F3, G0, G4, H5, H7, L0, L1, L4, L5, U0, U3, U5, WB, WBA, WL; `hal::opamp`: F3, G4, H5, H7, L1, L4, L5, U0, U3, U5) |COMP, OPAMP |–
 |Sensors |`sensor.hpp`: `temperature_sensor`, `pressure_sensor`, `humidity_sensor`, `accelerometer`, `gyroscope`, `magnetometer`, `light_sensor` (mp-units results) |M17 |internal temperature |LSM303AGR, I3G4250D (have), BME280, SHT3x, MPU6050, ICM-42688, LSM6DSO, BH1750, VEML7700
 |Crypto |`crypto.hpp`: `aes_cipher` (ECB, CBC, CTR), `hash_unit` (SHA-256) |M17 |CRYP, AES, SAES, HASH |ATECC608
 |Math |`math.hpp`: `cordic_unit`, `filter_unit` |M17 |CORDIC, FMAC (G4, H7, U5) |–

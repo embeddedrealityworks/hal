@@ -462,6 +462,11 @@ minus and plus selections and the polarity by read-modify-write; the clock
 from COMPEN, COMP12EN or SYSCFGEN (none on WB, WL). `comp_test` on 23 parts,
 `probe_comp` on 17 families (H563, the H5 probe part, has none). No
 hysteresis, blanking, power mode, window mode or interrupt.
+OPAMP: `ip/opamp_v1.hpp` as `hal::opamp<G, N, C>` (`analog_opamp`):
+follower, PGA x2 to x16 or external, and the plus selection, through VM_SEL
+(F3, G4, H5, H7) or OPAMODE (L4, L5, U0, U3, U5); L1 powers up through
+OPAxPD, external mode only. `opamp_test` on 15 parts, `probe_opamp` on 10
+families. Factory trim only; no calibration, high-speed or low-power mode.
 
 |M27
 |Every family: security, graphics, media

@@ -9,8 +9,8 @@
 ///   static void init();
 ///   static auto output() -> bool;     // plus input above minus input
 /// };
-/// template <auto G, hal::opamp_config C>
-/// struct opamp {                      // stm32hal: OPAMPx
+/// template <auto G, unsigned N, hal::opamp_config C>
+/// struct opamp {                      // stm32hal: op-amp N of OPAMP (every family with one)
 ///   static void init();
 /// };
 /// @endcode
