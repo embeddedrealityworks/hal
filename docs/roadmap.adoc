@@ -495,6 +495,13 @@ H5E5 (MDF and ADF), L476, L562, N657, U385, U585 (MDF and ADF);
 `probe_pdm` on H7, H7R/S, L4, L5, N6, U3, U5. F7 refused: its part data
 has no DFSDM clock enable. One microphone; no stereo pair, MDF scale as
 remembered from the gain table.
+HRTIM: a timing unit as `complementary_pwm` (`hal::bridge<mcu::hrtim_tima>`,
+`ip/hrtim_v1.hpp`): X1 set on the period and reset on compare 1, X2 its
+complement through the dead-time unit, outputs as a pair through
+OENR/ODISR; CKPSC the smallest that fits the period, high resolution after
+DLL calibration on G4, H7 from x1 (no DLL). `hrtim_test` on G474, H743;
+`probe_hrtim` on G4, H7. F334 refused: its part data has no HRTIM1EN. No
+faults, burst mode, events, ADC triggers or second output pair per unit.
 
 |M27
 |Every family: security, graphics, media
