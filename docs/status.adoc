@@ -68,3 +68,10 @@ M24 is done in code: the core IPs (GPIO, USART, SPI, I2C, ADC, DAC, DMA,
 timers incl. basic and LPTIM, FLASH, PWR, EXTI) on all 23 families, by
 `stm32hal/scripts/coverage.py`, host-tested on one part per new IP; LPTIM on
 H7R/S and WBA waits for register data. Not yet run on a board.
+
+M25 is done in code: the connectivity IPs (FDCAN, USB DRD, OTG HS, SDMMC,
+QUADSPI/OCTOSPI/XSPI/HSPI, FMC/FSMC, ETH, SAI, I3C, UCPD, CEC, SPDIFRX,
+SWPMI, MDIOS), each host-tested and compiled in the per-family probe where
+the probe part has it. New interfaces `swp_link` and `mdio_target`; the
+first audio input (`audio_in`, SPDIFRX). Refused for missing part data:
+FDCAN on N6 and H7R/S, SWPMI on L4+, MDIOS on F7. Not yet run on a board.

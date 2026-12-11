@@ -373,7 +373,8 @@ clock-tree name index); peak memory per class and the per-family fixes in
 |stm32hal
 |FDCAN, USB DRD (G0, U0, H5, U3), OTG HS, SDMMC, QUADSPI/OCTOSPI/XSPI and
 HSPI, FMC/FSMC, ETH, SAI, I3C, UCPD, CEC, SPDIFRX, SWPMI, MDIOS.
-|Each IP host-tested; probes compile on every family that has it. FDCAN
+|Each IP host-tested; probes compile on every family that has it. *Done*
+in code, not yet run on a board. FDCAN
 (`ip/fdcan_v1.hpp`: the fixed message RAM on C0, G0, G4, H5, L5, U3, U5, the
 configurable one on H7; `hal::canfd`, and `hal::can` for classic frames;
 `fdcan_test`, `probe_can` with bxCAN too). N6 and H7R/S refused: their
@@ -440,6 +441,11 @@ of up to 30 bytes, deactivate); `ip/swpmi_v1.hpp` (L4, H7) as
 rate from PCLK1, the transceiver class in OR, H7's transceiver enable.
 `swpmi_test` on L432, L476, H723, H743, H7A3; `probe_swpmi`. L4+ refused:
 its part data has no SWPMI1EN. No DMA, multi-buffer, suspend or resume.
+MDIOS: `mdio_target` in `hal/ethernet.hpp` (32 registers an external
+MDIO master reads and writes, the flags of those written and read);
+`ip/mdios_v1.hpp` (H7, H7R/S, N6) as `hal::mdios<G>`, polled, registers
+by number through a compile-time dispatch. `mdios_test`, `probe_mdios`.
+F7 refused: its part data has no MDIOS clock enable. No interrupts.
 
 |M26
 |Every family: analog, timing, system

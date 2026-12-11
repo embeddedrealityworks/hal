@@ -104,7 +104,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |USB device |`usb.hpp`: `usb_controller` (have, USB FS and OTG FS device), `usb_serial` |have |USB FS, OTG FS/HS |–
 |USB host |`usb_host_controller` |M17 |OTG FS/HS, USB DRD |MAX3421E
 |USB-C PD |`usb_pd.hpp`: `pd_sink` |have (`hal::usb_pd`, fixed supplies) |UCPD (G0, G4, L5, U5, H5, H7R/S, N6) |FUSB302, STUSB4500
-|Ethernet |`ethernet.hpp`: `ethernet_mac`, `mdio_bus` |M17 |ETH (F107, F4x7, F7, H7) |ENC28J60; PHYs LAN8742, DP83848
+|Ethernet |`ethernet.hpp`: `ethernet_mac`, `mdio_bus`, `mdio_target` |have (`hal::eth`, `hal::mdios`) |ETH (F107, F2, F4x7, F7, H5, H7), MDIOS (F7, H7, N6) |ENC28J60; PHYs LAN8742, DP83848
 |1-Wire |`onewire.hpp`: `onewire_bus`, `onewire_base` (bytes, CRC-8) |have (`hal::onewire` on a USART) |UART half-duplex or a pin |DS18B20 (have), DS2431
 |Packet radio |`radio.hpp`: `packet_radio` |have (devices) |SUBGHZ (WL) |nRF24L01+, SX1276 (have); SX1262, CC1101
 |HDMI-CEC |`cec.hpp`: `cec_bus` |have (`hal::cec`) |CEC (F0, F100, F373, F4x6, F7, G0, H5, H7) |–

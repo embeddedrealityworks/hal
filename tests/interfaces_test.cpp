@@ -482,6 +482,14 @@ struct swp {
   static void deactivate() {}
 };
 static_assert(hal::swp_link<swp>);
+struct mdios {
+  static void init(std::uint8_t) {}
+  static void set(std::uint8_t, std::uint16_t) {}
+  static auto get(std::uint8_t) -> std::uint16_t { return 0; }
+  static auto written() -> std::uint32_t { return 0; }
+  static auto fetched() -> std::uint32_t { return 0; }
+};
+static_assert(hal::mdio_target<mdios>);
 
 struct otg_host {
   static void init() {}
