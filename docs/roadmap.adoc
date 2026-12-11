@@ -502,6 +502,18 @@ OENR/ODISR; CKPSC the smallest that fits the period, high resolution after
 DLL calibration on G4, H7 from x1 (no DLL). `hrtim_test` on G474, H743;
 `probe_hrtim` on G4, H7. F334 refused: its part data has no HRTIM1EN. No
 faults, burst mode, events, ADC triggers or second output pair per unit.
+RNG: `ip/rng_v1.hpp` as `hal::rng<G>` (`random_source`): RNGEN with the
+reset configuration, DR on DRDY, Error::bus on a seed or clock error (a
+seed error also restarts the conditioning: CONDRST, or RNGEN off and on).
+`rng_test` on F217, F746, G081, G474, H563, H743, H7S7, L073, L476, L562,
+N657, U083, U385, U585, WB55, WBA55, WL55. WB0x and WL3x refused: another
+RNG IP. CRS: `hal::crs<G>` (platform only) trims HSI48 on USB SOF;
+`crs_test` on C071, F072, G474, H563, H743, L073, L476, L562, U083, U385,
+U585, WB55. TAMP: `backup_registers` in `hal/power.hpp`; `ip/tamp_v1.hpp`
+as `hal::tamp<G>`, BKPxR by number, init() lifting PWR DBP wherever the
+part keeps it; `tamp_test` on G0B1, G474, H563, H7S7, L562, N657, U083,
+U385, U585, WBA55, WL55. No tamper detection, monotonic counter or
+RNG interrupt. Probes `probe_rng`, `probe_crs`, `probe_tamp`.
 
 |M27
 |Every family: security, graphics, media

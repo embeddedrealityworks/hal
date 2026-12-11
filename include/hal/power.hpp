@@ -16,8 +16,15 @@
 /// };
 /// @endcode
 ///
-/// Backup registers are in rtc.hpp, the reset cause in the platform's
-/// reset_cause().
+/// struct tamp {                                       // TAMP backup registers (G0, G4, H5, L5, U5...)
+///   static constexpr unsigned count = 32;
+///   static void init();                                // access to the backup domain
+///   static auto read(unsigned i) -> std::uint32_t;
+///   static void write(unsigned i, std::uint32_t v);
+/// };
+///
+/// The RTC's own backup registers (F1-F4) are in rtc.hpp, the reset cause in
+/// the platform's reset_cause().
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -62,6 +69,17 @@ template <typename T>
 concept backup_memory = requires(T const &m) {
   { m.enable() } -> std::same_as<void>;
   { m.data() } -> std::same_as<std::span<std::byte>>;
+};
+
+/// Registers kept on VBAT: `init()`, `count`, `read(i)`, `write(i, v)`; i
+/// past count reads 0 and writes nothing.
+/// @tparam T the registers type.
+template <typename T>
+concept backup_registers = requires(T const &b, unsigned i, std::uint32_t v) {
+  { T::count } -> std::convertible_to<unsigned>;
+  { b.init() } -> std::same_as<void>;
+  { b.read(i) } -> std::same_as<std::uint32_t>;
+  { b.write(i, v) } -> std::same_as<void>;
 };
 
 } // namespace erworks::hal

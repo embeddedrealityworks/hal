@@ -73,6 +73,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |Quad/octal SPI |`qspi.hpp`: `qspi_bus` |have |QUADSPI, OCTOSPI, XSPI |W25Q, IS25, APS6404
 |External memory bus |`memory.hpp`: `memory_bank`, `nand_flash` |have |FSMC, FMC |IS62 SRAM, IS42 SDRAM, NAND
 |Backup RAM |`power.hpp`: `backup_memory` |M17 |BKPSRAM (F4, F7, H7) |–
+|Backup registers |`power.hpp`: `backup_registers` |have (`hal::tamp`: G0, G4, H5, H7R/S, L5, N6, U0, U3, U5, WBA, WL; F1-F4 through `rtc`) |TAMP, RTC BKPxR |–
 |===
 
 === System
@@ -85,7 +86,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |Low power |`power.hpp`: `power_control` (`sleep`, `stop`, `standby`), `wake_source` |have (PWR v1: F0-F4) |PWR |–
 |RTC |`rtc.hpp`: `real_time_clock` |have (RTC v1 F1, RTC v2 F2/F3/F4) |RTC v1 (F1), RTC v2 |DS3231, PCF8523, RV-3028
 |Watchdog |`watchdog.hpp` (have, IWDG, WWDG) |have |IWDG, WWDG |–
-|CRC, RNG |`crc_unit`, `random_source` |have |CRC, RNG |ATECC608
+|CRC, RNG |`crc_unit`, `random_source` |have (`hal::rng`: every RNG but WB0x, WL3x) |CRC, RNG |ATECC608
 |Chip identity, bootloader |`system.hpp`: `chip_info` (`uid`, `flash_kb`, `reset`, `enter_bootloader`) |have (F1-F4) |UID, DBGMCU, system memory |–
 |Internal sensors |`adc_internal`: temperature, supply |have (`internal_sensors`: F1, F3, F4) |ADC TS, VREFINT |–
 |DMA, caches, MPU |platform only; peripherals expose streams and senders |– |DMA, BDMA, MDMA, GPDMA |–

@@ -185,6 +185,14 @@ struct vref {
 };
 static_assert(hal::voltage_reference<vref>);
 
+struct bkp_regs {
+  static constexpr unsigned count = 32;
+  static void init() {}
+  static auto read(unsigned) -> std::uint32_t { return 0; }
+  static void write(unsigned, std::uint32_t) {}
+};
+static_assert(hal::backup_registers<bkp_regs>);
+
 struct fdcan {
   static auto init() -> result<> { return {}; }
   static auto send(hal::canfd_frame const &, milliseconds) -> result<> { return {}; }
