@@ -472,6 +472,12 @@ once ready, `off()` leaves it to an external reference); `ip/vrefbuf_v1.hpp`
 as `hal::vrefbuf<G, C>`, the scale a VRS number (its voltage differs by
 family). `vrefbuf_test` on 14 parts, `probe_vrefbuf` on 13 families.
 Factory trim kept; no hold mode.
+DAC variants: `ip/dac_v1.hpp` already covered every family with
+DHR12Rx (`dac_v2` WL3x); it now sets HFSEL from the AHB clock (G4, H5,
+U3, U5: above 80 and 160 MHz), waits for DACxRDY, and puts G4's pinless
+DAC3/DAC4 in MCR mode 3. `dac_test` on 18 parts, G474 also with DAC1 at 170
+MHz and DAC3 at 60 and 120 MHz; `probe_dac` rebuilt on G4, GB, H5, U3, U5, L4. No triggers,
+DMA, sample-and-hold or user trimming.
 
 |M27
 |Every family: security, graphics, media
