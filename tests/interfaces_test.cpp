@@ -21,6 +21,7 @@
 #include <hal/crypto.hpp>
 #include <hal/dac.hpp>
 #include <hal/display.hpp>
+#include <hal/multicore.hpp>
 #include <hal/ethernet.hpp>
 #include <hal/flash.hpp>
 #include <hal/i3c.hpp>
@@ -200,6 +201,21 @@ struct glass {
   static auto update(hal::milliseconds) -> hal::result<> { return {}; }
 };
 static_assert(hal::segment_display<glass>);
+
+struct sem {
+  static constexpr unsigned count = 32;
+  static auto try_lock(unsigned) -> bool { return true; }
+  static void unlock(unsigned) {}
+};
+static_assert(hal::hardware_semaphore<sem>);
+
+struct box {
+  static constexpr unsigned channels = 6;
+  static auto send(unsigned) -> bool { return true; }
+  static auto pending(unsigned) -> bool { return false; }
+  static void done(unsigned) {}
+};
+static_assert(hal::mailbox<box>);
 
 struct fdcan {
   static auto init() -> result<> { return {}; }

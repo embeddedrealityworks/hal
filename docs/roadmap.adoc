@@ -534,6 +534,15 @@ preloaded with N - 1 zeros so out[i] takes in[0..i]. `math_test` (with a
 model of the FMAC) on G474, GBK1, H563, H723, U585; `probe_math` on G4, GB,
 H5, U5 (H743, the H7 probe part, has neither). No IIR, DMA, gain,
 clipping, or CORDIC functions beyond those three.
+HSEM, IPCC: `hal/multicore.hpp` (`hardware_semaphore`: `count`,
+`try_lock`, `unlock`; `mailbox`: `channels`, `send`, `pending`, `done`).
+`hal::hsem<G, Core>` (`ip/hsem_v1.hpp`): one-step locks through RLRx,
+ours when it returns our core ID (CPU1's by default: H7 3, WB/WL 4);
+`multicore_test` on H723, H743, H745, WB55, WL55; `probe_hsem` on H7, WB,
+WL. WBA refused (LOCKID, security). `hal::ipcc<G>` (`ip/ipcc_v1.hpp`):
+CPU1's side, channels 1 to 6, polled; the three spellings of C1TOC2SR;
+tested on WB55, WL55; `probe_ipcc` on WB, WL. No interrupts, two-step
+locks, CPU2 side of IPCC or half-duplex channels.
 
 |M27
 |Every family: security, graphics, media
