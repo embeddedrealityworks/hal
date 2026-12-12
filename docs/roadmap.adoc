@@ -646,6 +646,18 @@ buffers, so the pixels check the modes, layers, addresses and strides, on
 F429, F746, H5F5, H743, H7S7, L4R9, N657, U585. `probe_dma2d` on F7, H7,
 H7R/S, N6, U5. No CLUT, format conversion, interrupts or N6's extra stages;
 with the F7/H7 D-cache on the application cleans and invalidates.
+GFXMMU: `hal::gfxmmu<G>` (platform only, `platform/gfxmmu.hpp`,
+`ip/gfxmmu_v1.hpp`): four virtual buffers of 1024 lines, 4096 bytes apart,
+whose visible blocks (16 bytes) pack line after line in physical memory,
+after ST's HAL: CR 256 blocks a line (ATE on H7R/S and N6), DVR, the LUT
+(first and last block, LO the offset of block 0: bytes on L4+/U5, blocks on
+H7R/S/N6), lines past the table off; BxCR 16-byte aligned (else
+Error::denied); `address(n)` from 0x2400_0000 (L4+, U5) or 0x2500_0000
+(H7R/S, N6). `gfxmmu_test` translates every virtual byte through the LUT
+the driver wrote, as the hardware reads it, on L4R9, U5A9, H7S7, N657.
+`probe_gfxmmu` on H7R/S, N6 (the L4 and U5 probe parts have none). H7A/B's
+part data has no GFXMMU. No 192-block mode, 12-byte blocks or packing,
+cache, secure alias or interrupts; LTDC still takes width * 2 as its pitch.
 
 |Last
 |picohal

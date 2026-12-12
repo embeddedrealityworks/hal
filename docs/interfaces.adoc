@@ -56,6 +56,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |LCD-TFT controller |`framebuffer_display` |have (`hal::ltdc`: F4, F7, H5, H7, H7R/S, N6, U5; one RGB565 layer) |LTDC, DSI |panels on pins
 |Segment LCD |`display.hpp`: `segment_display` |have (`hal::lcd`: L1, L4, U0, WB, WL3) |LCD |–
 |2D engine |`blitter` on `surface<P>` |have (`hal::dma2d`: F4, F7, H5, H7, H7R/S, L4+, N6, U5; RGB565) |DMA2D, GPU2D (U5) |–
+|Virtual frame buffers |– (platform only: `hal::gfxmmu<G>::init(lines)`, `::buffer`, `::address`) |have (`hal::gfxmmu`: H7R/S, L4+, N6, U5) |GFXMMU |–
 |Touch panel |`touch_panel` |M17 |– |FT6206, XPT2046, GT911
 |Capacitive keys |`touch.hpp`: `touch_sensor` (have, TSC) |have |TSC |MPR121, CAP1188
 |Addressable LEDs |`led.hpp`: `led_strip` |M17 |SPI or TIM + DMA |WS2812B, SK6812, APA102
@@ -134,6 +135,6 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 
 === Not planned
 
-SWPMI, GFXMMU, the JPEG codec, TAMP beyond backup registers, W5500-style socket chips (a
+SWPMI, the JPEG codec, TAMP beyond backup registers, W5500-style socket chips (a
 socket concept comes with a network stack), GCM/CCM, HMAC, RSA and ECDSA signing. Each gets
 a concept when a board needs it.
