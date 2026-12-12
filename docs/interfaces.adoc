@@ -114,7 +114,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |Packet radio |`radio.hpp`: `packet_radio` |have (devices) |SUBGHZ (WL) |nRF24L01+, SX1276 (have); SX1262, CC1101
 |HDMI-CEC |`cec.hpp`: `cec_bus` |have (`hal::cec`) |CEC (F0, F100, F373, F4x6, F7, G0, H5, H7) |–
 |SWP (UICC) |`swp.hpp`: `swp_link` |have (`hal::swp`) |SWPMI (L4, H7) |–
-|Camera |`camera.hpp`: `camera_port` (a stream) |M17 |DCMI, PSSI |OV7670, OV2640
+|Camera |`camera.hpp`: `camera_port` (a stream) |have (`hal::camera`: DCMI on F2, F4, F7, H5, H7, L4, N6, U5; PSSI on H5, H7, H7R/S, N6, U5; DCMIPP on H7R/S, N6; 8-bit RGB565) |DCMI, PSSI, DCMIPP |OV7670, OV2640
 |===
 
 === Analog, sensors, math

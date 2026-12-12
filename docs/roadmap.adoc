@@ -690,6 +690,24 @@ against a model of the wrapper (ST's OTM8009A example: 62.5 MHz lane bytes,
 `probe_dsi` compiled on F769 and U5A9 over the f7 and u5 probe inis. No
 command mode, reads, ULPM, interrupts or error monitoring; the panel's init
 sequence is the application's.
+DCMI/DCMIPP/PSSI: `hal::camera<G, C, Handler, Dma>` (`camera_port`,
+`platform/camera.hpp`): 8-bit RGB565 frames, the handler given rows from
+its interrupt. DCMI and PSSI (`ip/dcmi_v1.hpp`, after ST's HAL_DCMI_Init,
+_Start_DMA and HAL_PSSI_Init, _Receive_DMA): a circular DMA from DR into one
+frame, each DMA half (top, bottom rows) handed over; DCMI continuous with
+hardware sync, PCKPOL/HSPOL/VSPOL from the settings, then CAPTURE; PSSI
+receive, DE only (HREF on PSSI_DE), CKPOL, DMAEN; no frame sync on PSSI, so
+the first half may start mid-frame. DCMIPP (`ip/dcmipp_v1.hpp`, after
+HAL_DCMIPP_PARALLEL_SetConfig, _PIPE_DoubleBufferStart): parallel input,
+pipe 0 dumping into two frame buffers in turn (DBM), each frame-end
+interrupt handing over the frame just written. `running()` false on an
+overrun or sync/bus error. `camera_config` gained pclk_rising, hsync_high,
+vsync_high. DCMI and PSSI share one clock bit on H5, H7A/B, H72x/73x, U5
+(`dcmi_pssien`) and N6 (`pssien`), added to the RCC aliases. `camera_test` on F217, F407, F746,
+H563, H743, L4R9, N657, U585 (DCMI), H563, H7A3, H7S7, N657, U585 (PSSI),
+H7S7, N657 (DCMIPP). No JPEG, crop, embedded sync, snapshot, frame-rate
+division, 10-14-bit data, CSI-2 or DCMIPP pipes 1-2; a DCMI/PSSI frame of
+65535 words at most; the sensor's setup over SCCB is the application's.
 
 |Last
 |picohal
