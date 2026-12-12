@@ -58,6 +58,7 @@ their DMA interrupt a flow). One-shot transfers stay senders.
 |2D engine |`blitter` on `surface<P>` |have (`hal::dma2d`: F4, F7, H5, H7, H7R/S, L4+, N6, U5; RGB565) |DMA2D, GPU2D (U5) |–
 |Virtual frame buffers |– (platform only: `hal::gfxmmu<G>::init(lines)`, `::buffer`, `::address`) |have (`hal::gfxmmu`: H7R/S, L4+, N6, U5) |GFXMMU |–
 |JPEG decoding |– (platform only: `hal::jpeg<G>::decode(file, mcus)`, `hal::jpeg_rgb565`) |have (`hal::jpeg`: F7, H5, H7, H7R/S, N6, U5) |JPEG |–
+|MIPI DSI link |– (platform only: `hal::dsi<G, T>::init(config)`, `::write(dcs, params)`) |have (`hal::dsi`: F4, F7, H7, L4+, U5; video burst mode) |DSI |panel init sequences
 |Touch panel |`touch_panel` |M17 |– |FT6206, XPT2046, GT911
 |Capacitive keys |`touch.hpp`: `touch_sensor` (have, TSC) |have |TSC |MPR121, CAP1188
 |Addressable LEDs |`led.hpp`: `led_strip` |M17 |SPI or TIM + DMA |WS2812B, SK6812, APA102

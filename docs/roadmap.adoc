@@ -674,6 +674,22 @@ chroma sharing and colour of the conversion, on F767, H5F5, H743, H7B3,
 H7S7, N657, U5F9. `probe_jpeg` on H7, H7R/S, N6 (the F7, H5 and U5 probe
 parts have no JPEG). No encoding, DMA, interrupts, CMYK conversion or
 header-less (Motion-JPEG) frames; nothing decoded on the chip yet.
+DSI: `hal::dsi<G, T>` (platform only, `platform/dsi.hpp`, `ip/dsi_v1.hpp`):
+video burst mode behind the LTDC with its timing T, polled, after ST's HAL:
+regulator (U5: BCFGR.PWRUP), PLL from NDIV/IDF/ODF until locked (U5: ODF at
+bit 20, VCO band, loop filter and charge pump in WPTR), escape clock 20 MHz
+at most, 1 or 2 lanes to stop state (U5: D-PHY band control and HS prepare
+offset, as ST's DSI_ConfigBandControl), UIX4 from the lane bit rate; the
+horizontal timing in lane byte clocks, polarities as
+HAL_LTDCEx_StructInitFromVideoConfig maps them, commands in low power, ST's
+PHY timers; `write(dcs, params)` as short (0x05, 0x15) or long (0x39)
+packets. U5's WPTR, HSOCR and LPXOCR are missing from its part data: written
+by CMSIS offset; F7 names WPCR0 WPCR1, L4+ spells DLTCR DLTRC. `dsi_test`
+against a model of the wrapper (ST's OTM8009A example: 62.5 MHz lane bytes,
+27.429 MHz pixels) on F469, F769, H747, L4R9, U5A9. No probe part has DSI:
+`probe_dsi` compiled on F769 and U5A9 over the f7 and u5 probe inis. No
+command mode, reads, ULPM, interrupts or error monitoring; the panel's init
+sequence is the application's.
 
 |Last
 |picohal
