@@ -626,6 +626,26 @@ H563, H573, L562, U385, U585, WBA55 (one bit moves, the register is found,
 the register-port names, an ignored write). No MPCBB (SRAM blocks), MPCWM
 (external memory), TZIC flags or lock; U5's GTZC2 is reachable as
 `tzsc<mcu::gtzc2_tzsc>` but untested.
+LTDC: `hal::ltdc<G, timing>` (`framebuffer_display`, `platform/ltdc.hpp`,
+`ip/ltdc_v1.hpp`): one full-screen RGB565 layer, after ST's HAL: the panel
+timing as the datasheet gives it, accumulated into SSCR/BPCR/AWCR/TWCR;
+constant alpha; line length +3 (F4, F7, H5, U5) or +7 (H7, H7R/S, N6), as
+each family's HAL has it; N6's own format numbers (RGB565 = 4); show() at
+the next vertical blank (SRCR.VBR), vsync() waits for it. `ltdc_test` checks
+ST's F746G-DISCO panel numbers (RK043FN48H) on F429, F746, H5F5, H743,
+H7S7, N657, U5A9. `probe_ltdc` on F7, H7, H7R/S, N6 (the F4, H5 and U5 probe
+parts have no LTDC). The pixel clock and panel pins are the application's;
+no second layer, other formats, CLUT or interrupts.
+DMA2D: `hal::dma2d<G>` (`blitter`, `platform/dma2d.hpp`, `ip/dma2d_v1.hpp`):
+RGB565 fill (register to memory), copy (memory to memory) and blend (the
+source's alpha replaced by a constant, over the destination), polled, after
+ST's HAL; a rectangle outside a surface is refused (Error::denied) before
+anything moves. F429/F439's part data lacks AHB1ENR.DMA2DEN: the driver sets
+bit 23 (RM0090). `dma2d_test` runs each transfer in a model on the real
+buffers, so the pixels check the modes, layers, addresses and strides, on
+F429, F746, H5F5, H743, H7S7, L4R9, N657, U585. `probe_dma2d` on F7, H7,
+H7R/S, N6, U5. No CLUT, format conversion, interrupts or N6's extra stages;
+with the F7/H7 D-cache on the application cleans and invalidates.
 
 |Last
 |picohal
