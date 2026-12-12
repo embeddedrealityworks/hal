@@ -658,6 +658,22 @@ the driver wrote, as the hardware reads it, on L4R9, U5A9, H7S7, N657.
 `probe_gfxmmu` on H7R/S, N6 (the L4 and U5 probe parts have none). H7A/B's
 part data has no GFXMMU. No 192-block mode, 12-byte blocks or packing,
 cache, secure alias or interrupts; LTDC still takes width * 2 as its pitch.
+JPEG: `hal::jpeg<G>` (platform only, `platform/jpeg.hpp`,
+`ip/jpeg_v1.hpp`): decoding, polled, after ST's HAL: JCEN, FIFOs flushed,
+CONFR1 DE and HDR (the codec parses the header and loads its tables), START,
+the file fed to DIR (the last word zero-padded, where ST drops it), DOR
+drained, done at EOCF with the output FIFO empty; size, components and
+sampling from CONFR1/3/4 (H7: CONFRN1). Error::overrun for a short output
+buffer, Error::timeout when the codec stalls. The clock: H7 names it AHB3ENR.JPGDECEN;
+F7's part data has none, so the driver sets AHB2ENR bit 1 (CMSIS
+RCC_AHB2ENR_JPEGEN). `hal::jpeg_rgb565` turns the
+MCU stream (grey, 4:4:4, 4:2:2, 4:2:0) into RGB565 (JFIF, 16.16 fixed
+point), clipped to the surface. `jpeg_test` checks the bytes fed and drained
+and the header values against a model of the codec, and the block layout,
+chroma sharing and colour of the conversion, on F767, H5F5, H743, H7B3,
+H7S7, N657, U5F9. `probe_jpeg` on H7, H7R/S, N6 (the F7, H5 and U5 probe
+parts have no JPEG). No encoding, DMA, interrupts, CMYK conversion or
+header-less (Motion-JPEG) frames; nothing decoded on the chip yet.
 
 |Last
 |picohal
