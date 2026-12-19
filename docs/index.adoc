@@ -5,8 +5,7 @@
 :toc: left
 
 include::intro.adoc[]
+include::design.adoc[]
 include::status.adoc[]
-include::interfaces.adoc[]
 include::dependencies.adoc[]
-include::roadmap.adoc[]
 include::toolchains.adoc[]
