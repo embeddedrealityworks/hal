@@ -19,15 +19,15 @@ An interface has two parts:
 
 The base uses CRTP through deducing `this`: each public call takes
 `this serial_driver auto &self`, so it sees the platform type directly. There is
-no template argument, no `static_cast` and no virtual function.
+no template argument, no `static_cast` and no virtual function. This is the core
+of `hal/serial.hpp`:
 
 [source,cpp]
 ----
 template <typename T>
-concept serial_driver =
-  requires(T &driver, std::span<const std::byte> data) {
-    { driver.write_impl(data) } -> async::sender;
-  };
+concept serial_driver = requires(T &driver, std::span<const std::byte> data) {
+  { driver.write_impl(data) } -> async::sender_of<async::set_value_t()>;
+};
 
 struct serial {
   auto write(this serial_driver auto &self, std::span<const std::byte> data)
@@ -85,17 +85,24 @@ struct fake_serial : hal::serial {
   std::span<const std::byte> sent;
 
   auto write_impl(std::span<const std::byte> data) -> async::sender auto {
-    return async::just([this, data] { sent = data; }) // start the hardware here
-         | async::incite_on(
-             async::trigger_scheduler<"serial_tx", hal::result<>>{})
-         | async::let_value([](hal::result<> outcome) {
+    return async::just([this, data] {
+             sent = data;
+           }) // start the hardware here
+           | async::incite_on(
+               async::trigger_scheduler<"serial_tx", hal::result<>>{}) |
+           async::let_value([](hal::result<> outcome) {
              return async::make_variant_sender(
                outcome.has_value(),
-               [] { return async::just(); },
-               [=] { return async::just_error(outcome.error()); });
+               [] {
+                 return async::just();
+               },
+               [=] {
+                 return async::just_error(outcome.error());
+               });
            });
   }
 };
+
 static_assert(hal::serial_driver<fake_serial>);
 ----
 
@@ -107,12 +114,11 @@ The caller composes the rest:
 
 [source,cpp]
 ----
-auto op = port.write("hello")
-        | async::then([] { /* sent */ })
-        | async::let_error([](hal::Error) {
+auto op = port.write("hello") | async::then([] { /* sent */ }) |
+          async::let_error([](hal::Error) {
             return async::just_result_of([] { /* report it */ });
-          })
-        | async::start_detached();
+          }) |
+          async::start_detached();
 ----
 
 [#design-streams]
@@ -133,8 +139,8 @@ struct adc_component {
 struct meter {
   static inline std::uint16_t peak = 0;
 
-  constexpr static auto config = cib::config(cib::extend<adc_block>(
-    [](std::span<const std::uint16_t> block) {
+  constexpr static auto config = cib::config(
+    cib::extend<adc_block>([](std::span<const std::uint16_t> block) {
       peak = std::ranges::max(block);
     }));
 };
@@ -143,6 +149,10 @@ struct meter {
 The driver's interrupt code calls `cib::service<adc_block>(block)` with each
 block, which is never empty. Handlers run in interrupt context, so they must be
 short, and must finish with the block before the hardware writes it again.
+
+A service that belongs to one driver is a template over the driver type, so two
+ports have two services. For example, a UART calls `hal::serial_received<Port>`
+with received bytes or a line error.
 
 To wait for a single event of a stream, let a handler call `async::run_triggers`
 and wait on that trigger with a sender.
@@ -168,8 +178,9 @@ reaches a waiting sender in three steps:
 struct serial_tx_irq : flow::service<"serial_tx_irq"> {};
 
 struct serial_component {
-  constexpr static auto complete = flow::action<"complete">(
-    [] { async::run_triggers<"serial_tx">(hal::result<>{}); });
+  constexpr static auto complete = flow::action<"complete">([] {
+    async::run_triggers<"serial_tx">(hal::result<>{});
+  });
 
   constexpr static auto config = cib::config(
     cib::exports<serial_tx_irq>, cib::extend<serial_tx_irq>(*complete));

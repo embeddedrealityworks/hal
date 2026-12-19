@@ -20,6 +20,24 @@ mistakes. This page covers what they do not settle.
 - Concepts for platform drivers: `+*_driver+`
 - Hooks a platform implements: `+*_impl+`
 
+[#style-constants]
+=== No magic numbers
+
+Give every number with a meaning a name, as a `constexpr` constant. In headers
+the constant is `inline constexpr`. Default values of configurations go in the
+`hal::defaults` namespace, next to the configuration that uses them:
+
+[source,cpp]
+----
+namespace defaults {
+  inline constexpr hertz i2c_max_speed = 100'000 * mp_units::si::hertz;
+} // namespace defaults
+
+struct i2c_config {
+  hertz max_speed = defaults::i2c_max_speed;
+};
+----
+
 [#style-loops]
 === No raw loops
 
