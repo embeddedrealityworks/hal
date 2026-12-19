@@ -42,6 +42,7 @@ CheckOptions:
   readability-identifier-naming.GlobalConstantCase: lower_case
   readability-identifier-naming.StaticConstantCase: lower_case
   readability-identifier-naming.TemplateParameterCase: CamelCase
+  readability-identifier-length.MinimumParameterNameLength: '2'
 
   # Allow public members in structs (data-oriented design)
   cppcoreguidelines-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: 'true'
@@ -75,6 +76,7 @@ CheckOptions:
   misc-const-correctness.AnalyzeValues: 'true'
   misc-const-correctness.AnalyzeReferences: 'true'
   misc-const-correctness.WarnPointersAsValues: 'false'
+  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: 'true'
 
 SystemHeaders: false
 ...
