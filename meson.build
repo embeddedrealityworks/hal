@@ -5,6 +5,9 @@ project(
     default_options: [
         'b_coverage=true',
         'b_lto=true',
+        'build.cpp_eh=none',
+        'build.cpp_rtti=false',
+        'build.cpp_std=c++23',
         'cpp_eh=none',
         'cpp_rtti=false',
         'cpp_std=c++23',

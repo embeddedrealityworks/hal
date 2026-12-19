@@ -24,7 +24,8 @@ namespace hal = erworks::hal;
 namespace {
 
 constexpr std::uint8_t present = 0x48;
-constexpr std::uint8_t absent  = 0x49;
+constexpr std::byte    answer{42};
+constexpr std::uint8_t absent = 0x49;
 
 /// A bus with one device: a register pointer and four registers.
 struct fake_i2c : hal::i2c {
@@ -111,16 +112,16 @@ auto main() -> int {
 
   "registers"_test = [] {
     fake_i2c bus;
-    expect(!error_of(bus.write_register(present, std::byte{2}, std::byte{42}))
-              .has_value());
-    expect(bus.registers[2] == std::byte{42});
+    expect(
+      !error_of(bus.write_register(present, std::byte{2}, answer)).has_value());
+    expect(bus.registers[2] == answer);
     std::byte value{};
     expect(!error_of(bus.read_register(present, std::byte{2}) |
                      async::then([&value](std::byte read) {
                        value = read;
                      }))
               .has_value());
-    expect(value == std::byte{42});
+    expect(value == answer);
   };
 
   "registers report an error"_test = [] {

@@ -28,6 +28,8 @@ namespace hal = erworks::hal;
 
 namespace {
 
+constexpr std::string_view greeting = "hello";
+
 /// Completes a write when the test runs the "serial_tx" trigger.
 struct fake_serial : hal::serial {
   std::span<const std::byte> sent;
@@ -86,7 +88,7 @@ struct outcome {
 };
 
 auto start_write(fake_serial &port, outcome &out) -> bool {
-  const auto started = port.write("hello") | async::then([&out] {
+  const auto started = port.write(greeting) | async::then([&out] {
                          out.done = true;
                        }) |
                        async::let_error([&out](hal::Error error) {
@@ -105,8 +107,7 @@ auto main() -> int {
     fake_serial port;
     outcome     out;
     expect(start_write(port, out));
-    expect(std::ranges::equal(port.sent,
-                              std::as_bytes(std::span{"hello"}.first(5))));
+    expect(std::ranges::equal(port.sent, std::as_bytes(std::span{greeting})));
     expect(!out.done);
     async::run_triggers<"serial_tx">(hal::result<>{});
     expect(out.done);

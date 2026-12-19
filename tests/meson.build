@@ -6,7 +6,10 @@ foreach name : ['i2c', 'serial', 'spi']
         executable(
             name + '_test',
             name + '_test.cpp',
+            # A bare-metal build sets this for the dependencies, but tests run natively.
+            cpp_args: '-USIMULATE_FREESTANDING',
             dependencies: [hal_dep, ut_dep],
+            native: true,
         ),
     )
 endforeach

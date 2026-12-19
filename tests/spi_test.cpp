@@ -24,7 +24,7 @@ struct loopback_spi : hal::spi {
     -> async::sender auto {
     return async::just_result_of([=, this] {
       clocked = std::max(tx.size(), rx.size());
-      std::ranges::fill(rx, std::byte{0xFF});
+      std::ranges::fill(rx, hal::defaults::spi_filler);
       std::ranges::copy(tx.first(std::min(tx.size(), rx.size())), rx.begin());
     });
   }
@@ -59,7 +59,7 @@ auto main() -> int {
     expect((bus.read(rx) | async::sync_wait()).has_value());
     expect(bus.clocked == 2);
     expect(std::ranges::all_of(rx, [](std::byte value) {
-      return value == std::byte{0xFF};
+      return value == hal::defaults::spi_filler;
     }));
   };
 }
