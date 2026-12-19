@@ -1,0 +1,6 @@
+[#toolchains]
+== Supported toolchains
+
+At the moment, we target primarly LLVM 23. See [LLVM 23](https://apt.llvm.org) for installation on Linux. For macOS, you can use [Homebrew](https://brew.sh/) to install LLVM 23.
+
+You need also asciidoctor, asciidoctor-diagram and mrdocs to build documentation.
