@@ -1,77 +1,13 @@
-== Status
+== Dependencies
 
-Redesign in progress, see <<roadmap>>. M0 to M9 are done: `hal::Error` and
-`result`, the GPIO interface (`input_pin`, `output_pin`, `pin_base`) with a host
-test, and in `stm32hal` the board pipeline, the clock tree through
-`hal::system` and `hal::pin` for F1 and v2 ports, and `hal::clock` (SysTick) with
-`delay()` and `deadline()`, logging: cib's macros through `hal::log` or cib's
-binary logger to SWO (`hal::swo`), and polled serial: `hal::serial_base` with
-timeouts and `hal::usart` for USART v1, interrupts through cib's
-`interrupt::manager` (`hal::interrupts`, which generates the vector table) and
-`async_write`, a sender completed from the USART interrupt, and polled I2C
-and SPI controllers (`hal::i2c`, `hal::spi`) with timeouts. `devices` has
-the first device, the SSD1306 OLED, with its commands as a groov group. The superproject
-blinky builds for NUCLEO-F103RB and NUCLEO-F411RE; its polled M6 version ran on
-NUCLEO-F103RB (LED and VCP output).
+- https://github.com/mpusz/mp-units[mp-units]
+- https://github.com/boost-ext/ut[Boost.UT]
+- https://github.com/intel/compile-time-init-build[Intel Compile-time Init Build]
 
-M10 is done in code: one converter API (`hal::adc_device`,
-`hal::dac_device`) for the stm32 ADC v1 and DAC v1 and the MCP48xx/49xx SPI DACs,
-with host tests; the MCP4822 to ADC loop ran on the F103.
+These will pull more following dependencies:
 
-M11 is done: the superproject builds one test app per board (NUCLEO-F103RB,
-NUCLEO-F411RE, STM32F3-Discovery), and they ran on the boards, the F411 with
-the ILI9488 display and the F303 with its I2C v2, SPI FIFO, ADC v3, LSM303AGR
-and I3G4250D, and each prints on its VCP.
-
-M12 is done: `hal::dma` for DMA v1 (channels) and v2 (streams), polled;
-`hal::spi` writes and `hal::adc` v1 scans through it, host-tested and run in
-the F103 and F411 apps.
-
-M13 is done in code: `hal::can_bus` and bxCAN (F1, F3, F4), host-tested; the
-F103 and F303 apps self-test in loopback and exchange frames on one wire
-without transceivers, not yet run on the boards.
-
-M14 is done in code: hal concepts and configs (no implementations) for
-watchdogs, touch, external memory, QSPI, timers, pin interrupts, RTC, CRC,
-RNG, block devices, USB CDC, comparator/op-amp and CAN FD, each met by a fake
-in `interfaces_test`. M15 is done in code: IWDG, WWDG, `reset_cause()` and the TSC key
-(`hal::touch_key`), host-tested and in the F3 app (a touch pad on PB12), not
-yet run on the board. The
-MCP23017 start in `devices`
-still waits for its port.
-
-M16 is done in code: `hal::usb_controller` and the F1/F3 USB FS driver, run
-by the middleware `usb` stack as a USB-MIDI device in the F3 app; not yet run
-on the board.
-
-M17 is done in code: concepts for every peripheral class of the STM32 range
-and the external chips planned for `devices`, listed in <<interfaces>>, each
-met by a fake in `interfaces_test`. M18 to M23 implement them area by area.
-
-M18 is done in code: `hal::audio_out` on SPI-I2S (F2, F4, F7) with PLLI2S
-and the prescaler picked at compile time, a circular DMA v2 buffer whose
-halves the handler renders from the stream's interrupt, host-tested; the
-F411 app plays a 440 Hz sine into a PCM5102A, not yet run on the board.
-Stream settings are now a stream's static `settings` (`config` is the cib
-configuration).
-
-M19 is done in code: stm32hal timers (PWM, complementary PWM with dead
-time, encoder, one pulse, periodic with TRGO) for TIM with CCMR on F1, F3
-and F4, polled pin interrupts (EXTI), and timer-paced ADC scans into a
-circular DMA buffer (F2/F4/F7), host-tested on mock registers; in devices
-the MIPI DCS panel part shared by the ILI9488 and the new ST7789, SSD1306
-and SH1106 as `pixel_display`, HD44780 (PCF8574), PCA9685, WS2812 over SPI
-and FT6206, each tested on a mock bus. The F411 app is a one-voice synth
-(encoder pitch, pot volume, mute button, ST7789), not yet run on the board.
-
-M24 is done in code: the core IPs (GPIO, USART, SPI, I2C, ADC, DAC, DMA,
-timers incl. basic and LPTIM, FLASH, PWR, EXTI) on all 23 families, by
-`stm32hal/scripts/coverage.py`, host-tested on one part per new IP; LPTIM on
-H7R/S and WBA waits for register data. Not yet run on a board.
-
-M25 is done in code: the connectivity IPs (FDCAN, USB DRD, OTG HS, SDMMC,
-QUADSPI/OCTOSPI/XSPI/HSPI, FMC/FSMC, ETH, SAI, I3C, UCPD, CEC, SPDIFRX,
-SWPMI, MDIOS), each host-tested and compiled in the per-family probe where
-the probe part has it. New interfaces `swp_link` and `mdio_target`; the
-first audio input (`audio_in`, SPDIFRX). Refused for missing part data:
-FDCAN on N6 and H7R/S, SWPMI on L4+, MDIOS on F7. Not yet run on a board.
+- https://github.com/intel/generic-register-operation-optimizer[Intel Generic Register Operation Optimizer (GROOV)]
+- https://github.com/intel/cpp-baremetal-senders-and-receivers[Intel c++ Baremetal Senders and Receivers]
+- https://github.com/intel/cpp-baremetal-concurrency[Intel c++ Baremetal Concurrency]
+- https://github.com/boostorg/mp11[Boost MP11]
+- https://github.com/fmtlib/fmt[FMT lib]
