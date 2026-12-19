@@ -1,0 +1,9 @@
+source-root: ../include
+recursive: true
+file-patterns:
+  - '*.hpp'
+implementation-defined:
+  - 'erworks::hal::detail'
+  - 'erworks::hal::**::detail'
+generator: adoc
+concurrency: 4

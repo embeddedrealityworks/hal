@@ -39,9 +39,9 @@
 *.app
 
 # Build directories
-build/
-Build/
-build-*/
+[Bb]uild/
+[Bb]uild-*/
+cmake-build-*/
 
 # CMake generated files
 CMakeFiles/
@@ -63,17 +63,14 @@ vcpkg_installed/
 # debug information files
 *.dwo
 
-# meson subprojects
-subprojects/*
-!subprojects/stm32.wrap
-!subprojects/ut.wrap
-!subprojects/mp-units.wrap
-!subprojects/compile-time-init-build.wrap
-!subprojects/generic-register-operation-optimizer.wrap
-
-# meson wrap hash
-.meson-subproject-wrap-hash.txt
-
 # test output & cache
 Testing/
 .cache/
+
+# meson thingies
+.meson-subproject-wrap-hash.txt
+
+subprojects/*
+!subprojects/ut.wrap
+!subprojects/mp-units.wrap
+!subprojects/compile-time-init-build.wrap
