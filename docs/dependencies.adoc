@@ -1,12 +1,13 @@
 [#dependencies]
 == Dependencies
 
-- https://github.com/mpuz/mp-units[mp-units]
+- https://github.com/mpusz/mp-units[mp-units]
 - https://github.com/boost-ext/ut[Boost.UT]
 - https://github.com/intel/compile-time-init-build[Intel Compile-time Init Build]
 
 Subprojects that will be pulled by compile-time-init-build:
 
+- https://github.com/intel/cpp-std-extensions[Intel C++ std extensions]
 - https://github.com/intel/cpp-baremetal-senders-and-receivers[Intel c++ Baremetal Senders and Receivers]
 - https://github.com/intel/cpp-baremetal-concurrency[Intel c++ Baremetal Concurrency]
 - https://github.com/boostorg/mp11[Boost.Mp11]

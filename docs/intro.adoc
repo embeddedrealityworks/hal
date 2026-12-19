@@ -14,4 +14,4 @@ url = https://github.com/embeddedrealityworks/hal.git
 `include/hal` holds interfaces only, and depends on no vendor. Each interface
 is a concept naming the primitives a platform implements, and a base that
 builds the rest from them through deducing `this` (CRTP without the template
-argument):
+argument). See <<design-interfaces>> for an example.

@@ -1,0 +1,62 @@
+[#style]
+== Code style
+
+`.clang-format` decides formatting, and `.clang-tidy` checks naming and common
+mistakes. This page covers what they do not settle.
+
+=== Language
+
+- The language is C++23.
+- Headers end in `.hpp` and start with `#pragma once`.
+- Functions use trailing return types: `auto size() const -> std::size_t`.
+- Public declarations carry `///` comments, which mrdocs turns into the API
+  documentation.
+
+=== Naming
+
+- Structs, functions, variables and constants: `lower_case`
+- Classes, enum types and template parameters: `CamelCase`
+- Enum values: `lower_case`
+- Concepts for platform drivers: `+*_driver+`
+- Hooks a platform implements: `+*_impl+`
+
+[#style-loops]
+=== No raw loops
+
+Do not write `for`, `while` or `do` loops, in tests either. An algorithm names
+what the loop does. This is a review rule: clang-tidy does not enforce all of it.
+
+[source,cpp]
+----
+// no
+for (auto &word : half) {
+  word = *source;
+}
+
+// yes
+std::ranges::generate(half, [&] { return *source; });
+----
+
+Take the first that fits:
+
+. `std::ranges` algorithms and `std::views`
+. `stdx` algorithms: `stdx::transform` and `stdx::for_each` take several input
+  ranges, and `stdx/tuple_algorithms.hpp` covers tuples
+. For asynchronous work, `async::repeat`, `async::repeat_n`,
+  `async::repeat_until` and `async::retry_until`
+
+Do not poll a hardware flag in a loop. Wait for its interrupt with a sender, as
+described in <<design-async>>.
+
+=== Use the libraries first
+
+Before writing a helper, look in the standard library, then in
+https://github.com/intel/cpp-std-extensions[cpp-std-extensions] (`stdx`), then
+in compile-time-init-build. `stdx` has, among others:
+
+- `stdx::ct_string`: strings as template arguments
+- `stdx::cx_vector`, `stdx::cx_map`: fixed-capacity containers usable at compile
+  time
+- `stdx::bitset`, `stdx::atomic_bitset`: bit sets
+- `stdx::tuple`: tuples with algorithms
+- `stdx::panic`: unrecoverable errors, with a handler the application provides

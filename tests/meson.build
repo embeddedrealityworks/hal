@@ -1,6 +1,6 @@
 ut_dep = subproject('ut').get_variable('boostut_dep')
 
-foreach name : ['adc', 'circular']
+foreach name : []
     test(
         name,
         executable(

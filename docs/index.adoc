@@ -1,11 +1,12 @@
 = HAL Library
-:sourcehilighter: rouge
+:source-highlighter: rouge
 :rouge-style: base16.solarized
 :source-language: c++
 :toc: left
 
 include::intro.adoc[]
 include::design.adoc[]
+include::style.adoc[]
 include::status.adoc[]
 include::dependencies.adoc[]
 include::toolchains.adoc[]

@@ -1,3 +1,194 @@
 [#design]
 == Design
 
+=== Layers
+
+This library holds interfaces only and depends on no vendor. Drivers for
+external chips live in devices, and are written against these interfaces.
+Platform implementations live in their own projects (stm32hal, picohal).
+
+[#design-interfaces]
+=== Interfaces
+
+An interface has two parts:
+
+- a concept, `+*_driver+`, naming the hooks a platform implements. Hooks end in
+  `_impl`, for example `write_impl`.
+- a base struct that builds the public calls, for example `write`, from those
+  hooks.
+
+The base uses CRTP through deducing `this`: each public call takes
+`this serial_driver auto &self`, so it sees the platform type directly. There is
+no template argument, no `static_cast` and no virtual function.
+
+[source,cpp]
+----
+template <typename T>
+concept serial_driver =
+  requires(T &driver, std::span<const std::byte> data) {
+    { driver.write_impl(data) } -> async::sender;
+  };
+
+struct serial {
+  auto write(this serial_driver auto &self, std::span<const std::byte> data)
+    -> async::sender auto {
+    return self.write_impl(data);
+  }
+
+  auto write(this serial_driver auto &self, std::string_view text)
+    -> async::sender auto {
+    return self.write(std::as_bytes(std::span{text}));
+  }
+};
+----
+
+A platform derives from the base, implements the hooks, and checks itself
+against the concept. Hooks are public, because the concept and the base both
+call them. Users call only the public functions.
+
+[#design-calls]
+=== Kinds of operation
+
+How often an operation delivers a result decides its form:
+
+Immediate:: GPIO, reading a register. A plain call that returns its value, or
+`hal::result` if it can fail.
+Finishes once:: an SPI or I2C transfer, a UART write, one ADC read. Returns a
+sender, see <<design-async>>.
+Keeps producing:: circular DMA, UART receive, pin interrupts. Calls a cib
+service, see <<design-streams>>.
+
+Interfaces take no runtime callbacks (a function pointer with a context
+pointer).
+
+[#design-async]
+=== Operations that finish once
+
+An operation that waits and finishes once returns a sender from
+https://github.com/intel/cpp-baremetal-senders-and-receivers[Senders and Receivers]
+(namespace `async`). It has no blocking variant. A sender completes in one of
+three ways:
+
+- `set_value`, with the result if there is one
+- `set_error`, with a `hal::Error`
+- `set_stopped`, when the operation was cancelled
+
+A sender does nothing until it is started. Buffers passed to a call must stay
+alive until its sender completes.
+
+This driver starts a transfer and completes when the interrupt reports the
+outcome:
+
+[source,cpp]
+----
+struct fake_serial : hal::serial {
+  std::span<const std::byte> sent;
+
+  auto write_impl(std::span<const std::byte> data) -> async::sender auto {
+    return async::just([this, data] { sent = data; }) // start the hardware here
+         | async::incite_on(
+             async::trigger_scheduler<"serial_tx", hal::result<>>{})
+         | async::let_value([](hal::result<> outcome) {
+             return async::make_variant_sender(
+               outcome.has_value(),
+               [] { return async::just(); },
+               [=] { return async::just_error(outcome.error()); });
+           });
+  }
+};
+static_assert(hal::serial_driver<fake_serial>);
+----
+
+Use `incite_on`, not `continue_on`, when the operation itself causes the
+interrupt. `incite_on` waits on the trigger before it starts the hardware, so a
+fast interrupt cannot be missed.
+
+The caller composes the rest:
+
+[source,cpp]
+----
+auto op = port.write("hello")
+        | async::then([] { /* sent */ })
+        | async::let_error([](hal::Error) {
+            return async::just_result_of([] { /* report it */ });
+          })
+        | async::start_detached();
+----
+
+[#design-streams]
+=== Operations that keep producing
+
+A sender completes once, so a stream would have to re-arm it after every event
+and could lose one in between. A stream calls a cib service instead, and the
+application extends that service with its handlers at compile time:
+
+[source,cpp]
+----
+struct adc_block : callback::service<std::span<const std::uint16_t>> {};
+
+struct adc_component {
+  constexpr static auto config = cib::config(cib::exports<adc_block>);
+};
+
+struct meter {
+  static inline std::uint16_t peak = 0;
+
+  constexpr static auto config = cib::config(cib::extend<adc_block>(
+    [](std::span<const std::uint16_t> block) {
+      peak = std::ranges::max(block);
+    }));
+};
+----
+
+The driver's interrupt code calls `cib::service<adc_block>(block)` with each
+block, which is never empty. Handlers run in interrupt context, so they must be
+short, and must finish with the block before the hardware writes it again.
+
+To wait for a single event of a stream, let a handler call `async::run_triggers`
+and wait on that trigger with a sender.
+
+[#design-composition]
+=== Composition and interrupts
+
+Applications are assembled at compile time with
+https://github.com/intel/compile-time-init-build[compile-time-init-build]. A
+component is a struct with a `constexpr` `config` that exports services and
+extends them. `cib::nexus` combines the components, so nothing is registered at
+run time.
+
+This example uses the `serial_tx` trigger from <<design-async>>. An interrupt
+reaches a waiting sender in three steps:
+
+. `interrupt::manager` runs the flow configured for that interrupt.
+. An action in the flow calls `async::run_triggers` with the trigger's name.
+. The senders waiting on that trigger continue, in interrupt context.
+
+[source,cpp]
+----
+struct serial_tx_irq : flow::service<"serial_tx_irq"> {};
+
+struct serial_component {
+  constexpr static auto complete = flow::action<"complete">(
+    [] { async::run_triggers<"serial_tx">(hal::result<>{}); });
+
+  constexpr static auto config = cib::config(
+    cib::exports<serial_tx_irq>, cib::extend<serial_tx_irq>(*complete));
+};
+
+struct project {
+  constexpr static auto config = cib::components<serial_component>;
+};
+----
+
+The argument types given to `run_triggers` must match those of the
+`trigger_scheduler`. A mismatch compiles, but the waiting sender never runs.
+
+[#design-errors]
+=== Errors and units
+
+Exceptions and RTTI are disabled. Calls that finish immediately and can fail
+return `hal::result<T>`, which is `std::expected<T, hal::Error>`. Senders report
+the same `hal::Error` on their error channel.
+
+Physical quantities such as voltage, frequency and time use
+https://github.com/mpusz/mp-units[mp-units] types, not bare integers.
