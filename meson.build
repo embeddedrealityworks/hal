@@ -3,7 +3,6 @@ project(
     ['cpp'],
     version: '0.1.0',
     default_options: [
-        'b_coverage=true',
         'b_lto=true',
         'build.cpp_eh=none',
         'build.cpp_rtti=false',
