@@ -4,6 +4,11 @@
 The link:{api}/index.html[full reference] is generated from the headers. The
 main pages are:
 
+- GPIO: link:{api}/erworks/hal/gpio.html[`gpio`], link:{api}/erworks/hal/gpio_input_driver.html[`gpio_input_driver`],
+  link:{api}/erworks/hal/gpio_output_driver.html[`gpio_output_driver`],
+  link:{api}/erworks/hal/gpio_changed.html[`gpio_changed`],
+  link:{api}/erworks/hal/gpio_input_config.html[`gpio_input_config`],
+  link:{api}/erworks/hal/gpio_output_config.html[`gpio_output_config`]
 - Serial: link:{api}/erworks/hal/serial.html[`serial`], link:{api}/erworks/hal/serial_driver.html[`serial_driver`],
   link:{api}/erworks/hal/serial_received.html[`serial_received`], link:{api}/erworks/hal/serial_config.html[`serial_config`]
 - I2C: link:{api}/erworks/hal/i2c.html[`i2c`], link:{api}/erworks/hal/i2c_driver.html[`i2c_driver`],
