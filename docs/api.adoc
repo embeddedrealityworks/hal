@@ -14,6 +14,7 @@ main pages are:
 - I2C: link:{api}/erworks/hal/i2c.html[`i2c`], link:{api}/erworks/hal/i2c_driver.html[`i2c_driver`],
   link:{api}/erworks/hal/i2c_config.html[`i2c_config`]
 - SPI: link:{api}/erworks/hal/spi.html[`spi`], link:{api}/erworks/hal/spi_driver.html[`spi_driver`],
-  link:{api}/erworks/hal/spi_config.html[`spi_config`]
+  link:{api}/erworks/hal/spi_config.html[`spi_config`],
+  link:{api}/erworks/hal/with_chip_select.html[`with_chip_select`]
 - Errors: link:{api}/erworks/hal/Error.html[`Error`], link:{api}/erworks/hal/result.html[`result`]
 - Default values: link:{api}/erworks/hal/defaults.html[`defaults`]

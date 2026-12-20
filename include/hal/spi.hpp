@@ -1,16 +1,22 @@
 #pragma once
 
 /// @file
-/// SPI controller interface. Chip select is the caller's.
+/// SPI controller interface. The bus does not drive chip select; see
+/// `with_chip_select`.
 #include <hal/error.hpp>
+#include <hal/gpio.hpp>
 #include <hal/units.hpp>
 
 #include <async/completion_tags.hpp>
 #include <async/concepts.hpp>
+#include <async/just_result_of.hpp>
+#include <async/observe.hpp>
+#include <async/sequence.hpp>
 
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <utility>
 
 namespace erworks::hal {
 
@@ -66,5 +72,22 @@ struct spi {
     return self.transfer_impl({}, rx);
   }
 };
+
+/// Drives an active-low chip select around a transfer, or several in sequence:
+/// low before it starts, high once it completes, fails or is stopped.
+/// @param chip_select configure it with `Level::high` as its initial level. It
+/// must stay alive until the sender completes.
+/// @param transfer any sender; its outcome is passed on unchanged.
+[[nodiscard]] auto with_chip_select(gpio_output_driver auto &chip_select,
+                                    async::sender auto     &&transfer)
+  -> async::sender auto {
+  return async::just_result_of([&chip_select] {
+           chip_select.write_impl(Level::low);
+         }) |
+         async::seq(std::forward<decltype(transfer)>(transfer)) |
+         async::observe([&chip_select] {
+           chip_select.write_impl(Level::high);
+         });
+}
 
 } // namespace erworks::hal
