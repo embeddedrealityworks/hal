@@ -1,0 +1,14 @@
+[#api]
+== API reference
+
+The link:{api}/index.html[full reference] is generated from the headers. The
+main pages are:
+
+- Serial: link:{api}/erworks/hal/serial.html[`serial`], link:{api}/erworks/hal/serial_driver.html[`serial_driver`],
+  link:{api}/erworks/hal/serial_received.html[`serial_received`], link:{api}/erworks/hal/serial_config.html[`serial_config`]
+- I2C: link:{api}/erworks/hal/i2c.html[`i2c`], link:{api}/erworks/hal/i2c_driver.html[`i2c_driver`],
+  link:{api}/erworks/hal/i2c_config.html[`i2c_config`]
+- SPI: link:{api}/erworks/hal/spi.html[`spi`], link:{api}/erworks/hal/spi_driver.html[`spi_driver`],
+  link:{api}/erworks/hal/spi_config.html[`spi_config`]
+- Errors: link:{api}/erworks/hal/Error.html[`Error`], link:{api}/erworks/hal/result.html[`result`]
+- Default values: link:{api}/erworks/hal/defaults.html[`defaults`]

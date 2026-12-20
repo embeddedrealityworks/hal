@@ -4,9 +4,19 @@
 :source-language: c++
 :toc: left
 
+// Keep the blank lines: without them a list at the end of a file swallows the next heading.
 include::intro.adoc[]
+
 include::design.adoc[]
+
 include::style.adoc[]
+
+ifdef::api[]
+include::api.adoc[]
+endif::[]
+
 include::status.adoc[]
+
 include::dependencies.adoc[]
+
 include::toolchains.adoc[]
