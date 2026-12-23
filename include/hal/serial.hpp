@@ -1,6 +1,6 @@
 #pragma once
 
-/// @file
+/// @defgroup serial Serial
 /// Serial port (UART) interface.
 #include <hal/error.hpp>
 #include <hal/units.hpp>
@@ -15,14 +15,19 @@
 #include <string_view>
 
 namespace erworks::hal {
+/// @addtogroup serial
+/// @{
 
 enum class Parity : std::uint8_t { none, even, odd };
 
 enum class StopBits : std::uint8_t { one, two };
 
 namespace defaults {
+  /// @addtogroup serial
+  /// @{
   inline constexpr hertz        serial_baud = 115'200 * mp_units::si::hertz;
   inline constexpr std::uint8_t serial_data_bits = 8;
+  /// @}
 } // namespace defaults
 
 /// Line settings. The default is 115200 baud, 8N1.
@@ -65,4 +70,5 @@ struct serial {
   }
 };
 
+/// @}
 } // namespace erworks::hal

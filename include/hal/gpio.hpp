@@ -1,6 +1,6 @@
 #pragma once
 
-/// @file
+/// @defgroup gpio GPIO
 /// GPIO pin interface. All calls finish immediately.
 #include <nexus/callback.hpp>
 
@@ -8,6 +8,8 @@
 #include <cstdint>
 
 namespace erworks::hal {
+/// @addtogroup gpio
+/// @{
 
 /// The electrical level of a pin.
 enum class Level : std::uint8_t { low, high };
@@ -73,4 +75,5 @@ struct gpio {
   }
 };
 
+/// @}
 } // namespace erworks::hal

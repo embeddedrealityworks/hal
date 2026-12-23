@@ -1,11 +1,13 @@
 #pragma once
 
-/// @file
+/// @defgroup error Errors
 /// Error codes and the result type.
 #include <cstdint>
 #include <expected>
 
 namespace erworks::hal {
+/// @addtogroup error
+/// @{
 
 /// What a failed operation reports, on a sender's error channel or in a result.
 enum class Error : std::uint8_t {
@@ -20,4 +22,5 @@ enum class Error : std::uint8_t {
 template <typename T = void>
 using result = std::expected<T, Error>;
 
+/// @}
 } // namespace erworks::hal

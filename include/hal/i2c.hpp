@@ -1,6 +1,6 @@
 #pragma once
 
-/// @file
+/// @defgroup i2c I2C
 /// I2C controller interface.
 #include <hal/error.hpp>
 #include <hal/units.hpp>
@@ -17,9 +17,14 @@
 #include <span>
 
 namespace erworks::hal {
+/// @addtogroup i2c
+/// @{
 
 namespace defaults {
+  /// @addtogroup i2c
+  /// @{
   inline constexpr hertz i2c_max_speed = 100'000 * mp_units::si::hertz;
+  /// @}
 } // namespace defaults
 
 /// Bus settings.
@@ -98,4 +103,5 @@ struct i2c {
   }
 };
 
+/// @}
 } // namespace erworks::hal

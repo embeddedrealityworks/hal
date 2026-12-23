@@ -1,6 +1,6 @@
 #pragma once
 
-/// @file
+/// @defgroup spi SPI
 /// SPI controller interface. The bus does not drive chip select; see
 /// `with_chip_select`.
 #include <hal/error.hpp>
@@ -19,6 +19,8 @@
 #include <utility>
 
 namespace erworks::hal {
+/// @addtogroup spi
+/// @{
 
 /// Clock polarity and phase (CPOL, CPHA) as the usual mode number.
 enum class SpiMode : std::uint8_t { mode0, mode1, mode2, mode3 };
@@ -26,9 +28,12 @@ enum class SpiMode : std::uint8_t { mode0, mode1, mode2, mode3 };
 enum class BitOrder : std::uint8_t { msb_first, lsb_first };
 
 namespace defaults {
+  /// @addtogroup spi
+  /// @{
   inline constexpr hertz     spi_max_speed = 1'000'000 * mp_units::si::hertz;
   /// Sent when there is nothing left to send.
   inline constexpr std::byte spi_filler{0xFF};
+  /// @}
 } // namespace defaults
 
 /// Bus settings.
@@ -90,4 +95,5 @@ struct spi {
          });
 }
 
+/// @}
 } // namespace erworks::hal

@@ -1,56 +1,37 @@
 asciidoctor = find_program('asciidoctor', required: false)
-mrdocs = find_program('mrdocs', required: false)
+# 1.18: the page layout and C++20 concept fixes need a recent one.
+doxygen = find_program('doxygen', version: '>=1.18', required: false)
 
-if mrdocs.found()
-    mrdocs_config = files('mrdocs.yml')
+if doxygen.found()
+    doxyfile = configure_file(
+        input: 'doxygen/Doxyfile.in',
+        output: 'Doxyfile',
+        configuration: {
+            'PROJECT_NAME': meson.project_name(),
+            'PROJECT_VERSION': meson.project_version(),
+            'SOURCE_ROOT': meson.project_source_root(),
+            'DOXYGEN_DIR': meson.current_source_dir() / 'doxygen',
+            'OUTPUT_DIR': meson.current_build_dir(),
+        },
+    )
 
-    mrdocs_target = custom_target(
-        'mrdocs',
-        command: [
-            mrdocs,
-            '--config=@0@'.format(mrdocs_config.get(0).full_path()),
-            '--compilation-database=@0@'.format(
-                meson.project_build_root() / 'compile_commands.json',
-            ),
-            '--output=@0@'.format(meson.current_build_dir() / 'api'),
-        ],
-        output: 'api',
+    api_target = custom_target(
+        'reference',
+        command: [doxygen, '@INPUT@'],
+        input: doxyfile,
+        output: 'reference',
         # It finds the headers itself, so ninja cannot tell when they change.
         build_always_stale: true,
     )
 else
-    message('mrdocs not found, skipping api documentation build')
+    message('doxygen 1.18 or newer not found, skipping api documentation build')
 endif
 
 if asciidoctor.found()
     # The manual links to the reference when there is one.
     api_args = []
     api_deps = []
-    if mrdocs.found()
-        api_target = custom_target(
-            'reference',
-            command: [
-                asciidoctor,
-                '-b',
-                'html5',
-                '--failure-level',
-                'ERROR',
-                '-a',
-                'source-highlighter=rouge',
-                '-a',
-                'toc=left',
-                '-R',
-                '@INPUT@',
-                '-D',
-                '@OUTPUT@',
-                # asciidoctor expands the pattern.
-                '@INPUT@/**/*.adoc',
-            ],
-            input: mrdocs_target,
-            output: 'reference',
-            # Rewriting files inside api/ does not change the directory's timestamp.
-            build_always_stale: true,
-        )
+    if doxygen.found()
         api_args = ['-a', 'api=../reference']
         api_deps = [api_target]
     endif

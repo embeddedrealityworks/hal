@@ -3,4 +3,4 @@
 
 At the moment, we target primarly LLVM 23. See https://apt.llvm.org[LLVM apt] for installation on Linux. For macOS, you can use https://brew.sh/[Homebrew] to install LLVM 23.
 
-You need also asciidoctor, the rouge gem, and asciidoctor-diagram with graphviz to build documentation. mrdocs is used to build api documentation.
+You need also asciidoctor, the rouge gem, and asciidoctor-diagram with graphviz to build documentation. Doxygen 1.18 or newer is used to build api documentation.

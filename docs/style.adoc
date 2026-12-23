@@ -9,8 +9,11 @@ mistakes. This page covers what they do not settle.
 - The language is C++23.
 - Headers end in `.hpp` and start with `#pragma once`.
 - Functions use trailing return types: `auto size() const -> std::size_t`.
-- Public declarations carry `///` comments, which mrdocs turns into the API
+- Public declarations carry `///` comments, which Doxygen turns into the API
   documentation.
+- Each header is one page: `@defgroup` names and describes it at the top, and
+  `@addtogroup` with `@{` and `@}` wraps the declarations. A nested namespace,
+  such as `defaults`, needs its own wrap, or its members are left out.
 
 === Naming
 

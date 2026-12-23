@@ -1,0 +1,20 @@
+/* Asciidoctor's default colours and fonts over doxygen-awesome. */
+html {
+  --primary-color: #2156a5;
+  --primary-dark-color: #1d4b8f;
+  --primary-light-color: #2156a5;
+  --page-foreground-color: rgba(0, 0, 0, .8);
+  --fragment-background: #f7f7f8;
+  --code-background: #f7f7f8;
+  --side-nav-background: #f8f8f7;
+  --font-family: "Noto Serif", "DejaVu Serif", serif;
+  --font-family-monospace: "Droid Sans Mono", "DejaVu Sans Mono", monospace;
+  --border-radius-large: 4px;
+  --border-radius-medium: 4px;
+  --content-maxwidth: 62em;
+}
+h1, h2, h3, div.header .title, h2.groupheader, td h2.groupheader, .memberdecls h2 {
+  font-family: "Open Sans", "DejaVu Sans", sans-serif;
+  font-weight: 300;
+  color: #ba3925 !important;
+}

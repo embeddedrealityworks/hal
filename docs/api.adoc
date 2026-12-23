@@ -1,20 +1,14 @@
 [#api]
 == API reference
 
-The link:{api}/index.html[full reference] is generated from the headers. The
-main pages are:
+The link:{api}/index.html[full reference] is generated from the headers, one
+page each:
 
-- GPIO: link:{api}/erworks/hal/gpio.html[`gpio`], link:{api}/erworks/hal/gpio_input_driver.html[`gpio_input_driver`],
-  link:{api}/erworks/hal/gpio_output_driver.html[`gpio_output_driver`],
-  link:{api}/erworks/hal/gpio_changed.html[`gpio_changed`],
-  link:{api}/erworks/hal/gpio_input_config.html[`gpio_input_config`],
-  link:{api}/erworks/hal/gpio_output_config.html[`gpio_output_config`]
-- Serial: link:{api}/erworks/hal/serial.html[`serial`], link:{api}/erworks/hal/serial_driver.html[`serial_driver`],
-  link:{api}/erworks/hal/serial_received.html[`serial_received`], link:{api}/erworks/hal/serial_config.html[`serial_config`]
-- I2C: link:{api}/erworks/hal/i2c.html[`i2c`], link:{api}/erworks/hal/i2c_driver.html[`i2c_driver`],
-  link:{api}/erworks/hal/i2c_config.html[`i2c_config`]
-- SPI: link:{api}/erworks/hal/spi.html[`spi`], link:{api}/erworks/hal/spi_driver.html[`spi_driver`],
-  link:{api}/erworks/hal/spi_config.html[`spi_config`],
-  link:{api}/erworks/hal/with_chip_select.html[`with_chip_select`]
-- Errors: link:{api}/erworks/hal/Error.html[`Error`], link:{api}/erworks/hal/result.html[`result`]
-- Default values: link:{api}/erworks/hal/defaults.html[`defaults`]
+- link:{api}/group__gpio.html[GPIO]: `gpio`, its drivers, configs and `gpio_changed`
+- link:{api}/group__serial.html[Serial]: `serial`, `serial_driver`, `serial_config` and `serial_received`
+- link:{api}/group__i2c.html[I2C]: `i2c`, `i2c_driver` and `i2c_config`
+- link:{api}/group__spi.html[SPI]: `spi`, `spi_driver`, `spi_config` and `with_chip_select`
+- link:{api}/group__error.html[Errors]: `Error` and `result`
+- link:{api}/group__units.html[Units]: `hertz`
+
+Default values (`defaults`) are on the page of the interface they belong to.
