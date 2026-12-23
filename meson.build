@@ -33,9 +33,11 @@ hal_dep = declare_dependency(
     dependencies: [mpunits_dep, cib_dep],
 )
 
-if get_option('tests')
-    subdir('tests')
-endif
-if get_option('docs')
-    subdir('docs')
+if not meson.is_subproject()
+    if get_option('tests')
+        subdir('tests')
+    endif
+    if get_option('docs')
+        subdir('docs')
+    endif
 endif
