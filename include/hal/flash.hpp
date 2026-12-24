@@ -6,10 +6,12 @@
 /// share one concept, so a settings store or a bootloader runs on either.
 ///
 /// @code
-/// struct flash {                                       // stm32hal: FLASH
-///   static constexpr std::uint32_t size = 128 * 1024;  // bytes, from address 0
-///   static constexpr std::uint32_t program_size = 2;   // F1 half-words
-///   static auto block_at(std::uint32_t addr) -> hal::flash_block; // its erase block
+/// struct flash { // stm32hal: FLASH
+///   // bytes, from address 0
+///   static constexpr std::uint32_t size         = 128 * 1024;
+///   static constexpr std::uint32_t program_size = 2; // F1 half-words
+///   // its erase block
+///   static auto block_at(std::uint32_t addr) -> hal::flash_block;
 ///   static auto erase(std::uint32_t addr) -> async::sender auto;
 ///   static auto program(std::uint32_t addr, std::span<std::byte const>)
 ///     -> async::sender auto;
@@ -18,8 +20,8 @@
 /// };
 /// @endcode
 ///
-/// erase, program and read return senders that complete when the memory is ready
-/// again, or fail with an Error. Buffers must live until then.
+/// erase, program and read return senders that complete when the memory is
+/// ready again, or fail with an Error. Buffers must live until then.
 ///
 /// Addresses count from the start of the memory (the internal flash's 0 is
 /// its first byte, not 0x08000000). Erase blocks may differ in size (F4
@@ -51,7 +53,8 @@ struct flash_block {
   std::uint32_t size  = 0; ///< Bytes.
 
   /// Field by field.
-  friend constexpr auto operator==(flash_block const &, flash_block const &) -> bool = default;
+  friend constexpr auto operator==(flash_block const &, flash_block const &)
+    -> bool = default;
 };
 
 /// Flash memory: static `size` and `program_size`, `block_at(addr)`,
@@ -60,8 +63,10 @@ struct flash_block {
 /// gives Error::denied.
 /// @tparam T the memory type.
 template <typename T>
-concept flash_memory = requires(T const &f, std::uint32_t addr, std::span<std::byte const> in,
-                                std::span<std::byte> out) {
+concept flash_memory = requires(T const                   &f,
+                                std::uint32_t              addr,
+                                std::span<std::byte const> in,
+                                std::span<std::byte>       out) {
   { T::size } -> std::convertible_to<std::uint32_t>;
   { T::program_size } -> std::convertible_to<std::uint32_t>;
   { f.block_at(addr) } -> std::same_as<flash_block>;
@@ -74,19 +79,21 @@ concept flash_memory = requires(T const &f, std::uint32_t addr, std::span<std::b
 /// out on purpose.
 enum class readout_protection : std::uint8_t {
   none,   ///< Level 0: debugger and bootloader read flash.
-  level1, ///< Level 1: no reads from outside; going back to none erases the flash.
+  level1, ///< Level 1: no reads from outside; going back to none erases the
+          ///< flash.
 };
 
 /// Option bytes: `protection()`, `protect(level)` (applied at the next
 /// reset), `boot_from_flash()` and `set_boot_from_flash(bool)`.
 /// @tparam T the option byte type.
 template <typename T>
-concept option_bytes = requires(T const &o, readout_protection p, bool b, milliseconds t) {
-  { o.protection() } -> std::same_as<readout_protection>;
-  { o.protect(p, t) } -> std::same_as<result<>>;
-  { o.boot_from_flash() } -> std::same_as<bool>;
-  { o.set_boot_from_flash(b, t) } -> std::same_as<result<>>;
-};
+concept option_bytes =
+  requires(T const &o, readout_protection p, bool b, milliseconds t) {
+    { o.protection() } -> std::same_as<readout_protection>;
+    { o.protect(p, t) } -> std::same_as<result<>>;
+    { o.boot_from_flash() } -> std::same_as<bool>;
+    { o.set_boot_from_flash(b, t) } -> std::same_as<result<>>;
+  };
 
 /// @}
 } // namespace erworks::hal

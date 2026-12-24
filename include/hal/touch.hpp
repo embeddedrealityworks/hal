@@ -24,7 +24,8 @@ namespace erworks::hal {
 /// @addtogroup touch
 /// @{
 
-/// A touch key: `init()` and `acquire(timeout)`, the count (lower when touched).
+/// A touch key: `init()` and `acquire(timeout)`, the count (lower when
+/// touched).
 /// @tparam T the key type.
 template <typename T>
 concept touch_sensor = requires(T const &k, milliseconds t) {

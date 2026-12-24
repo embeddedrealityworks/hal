@@ -4,24 +4,30 @@
 /// Low-power modes and the backup domain.
 ///
 /// @code
-/// struct power {                                       // stm32hal: PWR
-///   static void sleep();                               // WFI, any interrupt wakes
-///   static auto stop(hal::wake_source) -> hal::wake_source; // clocks restored after
-///   [[noreturn]] static void standby(hal::wake_source);     // wakes through reset
-///   static auto woke_from_standby() -> bool;
+/// struct power { // stm32hal: PWR
+///   // WFI, any interrupt wakes
+///   static void              sleep();
+///   // clocks restored after
+///   static auto              stop(hal::wake_source) -> hal::wake_source;
+///   // wakes through reset
+///   [[noreturn]] static void standby(hal::wake_source);
+///   static auto              woke_from_standby() -> bool;
 /// };
-/// struct backup_sram {                                 // BKPSRAM (F4, F7, H7)
-///   static void enable();                              // kept on VBAT
+///
+/// struct backup_sram {    // BKPSRAM (F4, F7, H7)
+///   static void enable(); // kept on VBAT
 ///   static auto data() -> std::span<std::byte>;
 /// };
-/// @endcode
 ///
-/// struct tamp {                                       // TAMP backup registers (G0, G4, H5, L5, U5...)
+/// // TAMP backup registers (G0, G4, H5, L5, U5...)
+/// struct tamp {
 ///   static constexpr unsigned count = 32;
-///   static void init();                                // access to the backup domain
-///   static auto read(unsigned i) -> std::uint32_t;
-///   static void write(unsigned i, std::uint32_t v);
+///   // access to the backup domain
+///   static void               init();
+///   static auto               read(unsigned i) -> std::uint32_t;
+///   static void               write(unsigned i, std::uint32_t v);
 /// };
+/// @endcode
 ///
 /// The RTC's own backup registers (F1-F4) are in rtc.hpp, the reset cause in
 /// the platform's reset_cause().
@@ -36,7 +42,7 @@ namespace erworks::hal {
 
 /// What may end stop or standby; a bit set.
 enum class wake_source : std::uint8_t {
-  none   = 0,      ///< Nothing (for a result).
+  none   = 0,        ///< Nothing (for a result).
   pin    = 1U << 0U, ///< A pin interrupt (EXTI) or a wakeup pin (standby).
   rtc    = 1U << 1U, ///< The RTC alarm or wakeup timer.
   lptim  = 1U << 2U, ///< A low-power timer.
@@ -46,11 +52,14 @@ enum class wake_source : std::uint8_t {
 
 /// Union of wake sources.
 constexpr auto operator|(wake_source a, wake_source b) -> wake_source {
-  return static_cast<wake_source>(static_cast<std::uint8_t>(a) | static_cast<std::uint8_t>(b));
+  return static_cast<wake_source>(static_cast<std::uint8_t>(a) |
+                                  static_cast<std::uint8_t>(b));
 }
+
 /// Intersection of wake sources.
 constexpr auto operator&(wake_source a, wake_source b) -> wake_source {
-  return static_cast<wake_source>(static_cast<std::uint8_t>(a) & static_cast<std::uint8_t>(b));
+  return static_cast<wake_source>(static_cast<std::uint8_t>(a) &
+                                  static_cast<std::uint8_t>(b));
 }
 
 /// Power modes: `sleep()`, `stop(sources)` returning what woke it,

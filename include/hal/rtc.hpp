@@ -8,8 +8,10 @@
 /// struct rtc {                                            // stm32hal
 ///   static auto init(hal::milliseconds) -> hal::result<>; // LSE start
 ///   static auto now() -> hal::date_time;
-///   static auto set(hal::date_time const &, hal::milliseconds) -> hal::result<>;
-///   static auto alarm(hal::date_time const &, hal::milliseconds) -> hal::result<>;
+///   static auto set(hal::date_time const &, hal::milliseconds)
+///     -> hal::result<>;
+///   static auto alarm(hal::date_time const &, hal::milliseconds)
+///     -> hal::result<>;
 ///   static auto backup(unsigned i) -> std::uint32_t;
 ///   static void backup(unsigned i, std::uint32_t);
 /// };
@@ -44,8 +46,8 @@ struct date_time {
 /// backup registers `backup(i)` / `backup(i, v)`.
 /// @tparam T the clock type.
 template <typename T>
-concept real_time_clock = requires(T const &r, date_time const &d, milliseconds t,
-                                   unsigned i, std::uint32_t v) {
+concept real_time_clock = requires(
+  T const &r, date_time const &d, milliseconds t, unsigned i, std::uint32_t v) {
   { r.init(t) } -> std::same_as<result<>>;
   { r.now() } -> std::same_as<date_time>;
   { r.set(d, t) } -> std::same_as<result<>>;

@@ -5,9 +5,13 @@
 /// STM32WL's SUBGHZ. Packets in and out; modulation details in the config.
 ///
 /// @code
-/// using radio = hal::device::sx1276<hal::spi_controller<mcu::spi1>, cs, reset, dio0>; // devices
-/// radio{}.init({.frequency = 868'100'000 * Hz}) | async::seq(radio{}.send(packet));
-/// radio{}.receive(buffer) | hal::timeout_after(5000 * ms); // completes with the length
+/// // devices
+/// using radio =
+///   hal::device::sx1276<hal::spi_controller<mcu::spi1>, cs, reset, dio0>;
+/// radio{}.init({.frequency = 868'100'000 * Hz}) |
+///   async::seq(radio{}.send(packet));
+/// // completes with the length
+/// radio{}.receive(buffer) | hal::timeout_after(5000 * ms);
 /// @endcode
 #include <hal/error.hpp>
 #include <hal/units.hpp>
@@ -27,18 +31,21 @@ namespace erworks::hal {
 /// Radio settings common to the chips; each driver adds its own
 /// (spreading factor, address width...) as template parameters.
 struct radio_config {
-  hertz      frequency = 2'402'000'000U * mp_units::si::hertz; ///< Carrier.
-  hertz      bitrate   = 250'000 * mp_units::si::hertz;        ///< Air data rate (LoRa: from SF/BW).
-  std::int8_t  power_dbm = 0;                                    ///< Transmit power.
+  hertz frequency = 2'402'000'000U * mp_units::si::hertz; ///< Carrier.
+  hertz bitrate =
+    250'000 * mp_units::si::hertz; ///< Air data rate (LoRa: from SF/BW).
+  std::int8_t power_dbm = 0;       ///< Transmit power.
 };
 
-/// A radio: `init(config)`, `send(packet)`, `receive(buffer)` (waits for a packet
-/// and completes with its length; Error::crc for a corrupt one), `rssi()` of the last
-/// packet in dBm.
+/// A radio: `init(config)`, `send(packet)`, `receive(buffer)` (waits for a
+/// packet and completes with its length; Error::crc for a corrupt one),
+/// `rssi()` of the last packet in dBm.
 /// @tparam T the radio type.
 template <typename T>
-concept packet_radio = requires(T const &r, radio_config const &c, std::span<std::byte const> tx,
-                                std::span<std::byte> rx) {
+concept packet_radio = requires(T const                   &r,
+                                radio_config const        &c,
+                                std::span<std::byte const> tx,
+                                std::span<std::byte>       rx) {
   { r.init(c) } -> async::sender_of<async::set_value_t()>;
   { r.send(tx) } -> async::sender_of<async::set_value_t()>;
   { r.receive(rx) } -> async::sender_of<async::set_value_t(std::size_t)>;

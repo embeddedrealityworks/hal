@@ -6,11 +6,15 @@
 /// start and end of frame and the CRC.
 ///
 /// @code
-/// struct swp {                                          // stm32hal: SWPMI (L4, H7)
-///   static auto activate(hal::milliseconds) -> hal::result<>;   // transceiver, bus up
-///   static auto send(std::span<std::byte const>, hal::milliseconds) -> hal::result<>;
+/// // stm32hal: SWPMI (L4, H7)
+/// struct swp {
+///   // transceiver, bus up
+///   static auto activate(hal::milliseconds) -> hal::result<>;
+///   static auto send(std::span<std::byte const>, hal::milliseconds)
+///     -> hal::result<>;
+///   // Error::crc: a bad frame
 ///   static auto receive(std::span<std::byte>, hal::milliseconds)
-///     -> hal::result<std::size_t>;                      // Error::crc: a bad frame
+///     -> hal::result<std::size_t>;
 ///   static void deactivate();
 /// };
 /// @endcode
@@ -28,10 +32,14 @@ namespace erworks::hal {
 /// The most bytes in one SWP frame's payload.
 inline constexpr std::size_t swp_frame_max = 30;
 
-/// An SWP master: `activate(t)`, `send(frame, t)`, `receive(buffer, t)`, `deactivate()`.
+/// An SWP master: `activate(t)`, `send(frame, t)`, `receive(buffer, t)`,
+/// `deactivate()`.
 /// @tparam T the link type.
 template <typename T>
-concept swp_link = requires(T const &s, std::span<std::byte const> tx, std::span<std::byte> rx, milliseconds t) {
+concept swp_link = requires(T const                   &s,
+                            std::span<std::byte const> tx,
+                            std::span<std::byte>       rx,
+                            milliseconds               t) {
   { s.activate(t) } -> std::same_as<result<>>;
   { s.send(tx, t) } -> std::same_as<result<>>;
   { s.receive(rx, t) } -> std::same_as<result<std::size_t>>;

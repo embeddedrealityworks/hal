@@ -7,12 +7,16 @@
 /// the CRC from onewire_base.
 ///
 /// @code
-/// struct ow : hal::onewire_base {                       // stm32hal, or a pin driver
-///   static auto reset(hal::milliseconds) -> hal::result<>; // Error::absent: no presence
+/// // stm32hal, or a pin driver
+/// struct ow : hal::onewire_base {
+///   // Error::absent: no presence
+///   static auto reset(hal::milliseconds) -> hal::result<>;
 ///   static void write_bit(bool);
 ///   static auto read_bit() -> bool;
 /// };
-/// ow{}.reset(1 * ms); ow{}.write_byte(0xCC);            // skip ROM
+///
+/// ow{}.reset(1 * ms);
+/// ow{}.write_byte(0xCC); // skip ROM
 /// @endcode
 ///
 /// shortcut: no ROM search (several devices on one wire); add the search
@@ -60,10 +64,12 @@ struct onewire_base {
     return v;
   }
 
-  /// Dallas/Maxim CRC-8 (x^8 + x^5 + x^4 + 1), as ROM codes and scratchpads use.
+  /// Dallas/Maxim CRC-8 (x^8 + x^5 + x^4 + 1), as ROM codes and scratchpads
+  /// use.
   /// @param bytes the data.
   /// @return the CRC; 0 over data that ends with its CRC.
-  static constexpr auto crc8(std::span<std::uint8_t const> bytes) -> std::uint8_t {
+  static constexpr auto crc8(std::span<std::uint8_t const> bytes)
+    -> std::uint8_t {
     std::uint8_t crc = 0;
     for (auto b : bytes) {
       for (unsigned i = 0; i < 8; ++i) {

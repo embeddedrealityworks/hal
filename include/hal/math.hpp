@@ -6,14 +6,16 @@
 /// q1.31 of pi (1.0 = 180 degrees).
 ///
 /// @code
-/// struct cordic {                                     // stm32hal: CORDIC
+/// struct cordic { // stm32hal: CORDIC
 ///   static auto sin_cos(std::int32_t angle) -> std::array<std::int32_t, 2>;
 ///   static auto atan2(std::int32_t y, std::int32_t x) -> std::int32_t;
 ///   static auto sqrt(std::int32_t v) -> std::int32_t;
 /// };
-/// struct fir {                                        // stm32hal: FMAC
+///
+/// struct fir { // stm32hal: FMAC
 ///   static auto load(std::span<std::int16_t const> taps) -> hal::result<>;
-///   static auto run(std::span<std::int16_t const> in, std::span<std::int16_t> out,
+///   static auto run(std::span<std::int16_t const> in,
+///                   std::span<std::int16_t>       out,
 ///                   hal::milliseconds) -> hal::result<>;
 /// };
 /// @endcode
@@ -41,8 +43,10 @@ concept cordic_unit = requires(T const &c, std::int32_t v) {
 /// A FIR filter engine, q1.15: `load(taps)`, `run(in, out, t)`.
 /// @tparam T the unit type.
 template <typename T>
-concept filter_unit = requires(T const &f, std::span<std::int16_t const> in,
-                               std::span<std::int16_t> out, milliseconds t) {
+concept filter_unit = requires(T const                      &f,
+                               std::span<std::int16_t const> in,
+                               std::span<std::int16_t>       out,
+                               milliseconds                  t) {
   { f.load(in) } -> std::same_as<result<>>;
   { f.run(in, out, t) } -> std::same_as<result<>>;
 };

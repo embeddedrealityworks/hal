@@ -6,9 +6,10 @@
 ///
 /// @code
 /// template <auto G, hal::can_config C>
-/// struct can {                                    // stm32hal
+/// struct can {                                // stm32hal
 ///   static auto init() -> async::sender auto; // bit timing, mode, filters
-///   // Completes when the frame is acknowledged; if stopped, the frame is aborted.
+///   // Completes when the frame is acknowledged; if stopped, the frame is
+///   // aborted.
 ///   static auto send(hal::can_frame) -> async::sender auto;
 ///   // Completes with the next received frame.
 ///   static auto receive() -> async::sender auto;
@@ -30,11 +31,11 @@ namespace erworks::hal {
 
 /// A classic CAN frame: 11- or 29-bit id, up to 8 data bytes.
 struct can_frame {
-  std::uint32_t                id       = 0;     ///< Identifier: 11 or 29 bits.
-  bool                         extended = false; ///< 29-bit id.
-  bool                         remote   = false; ///< RTR: no data, dlc asks for that many bytes.
-  std::uint8_t                 dlc      = 0;     ///< Data length, 0 to 8.
-  std::array<std::uint8_t, 8>  data{};           ///< Data bytes; the first dlc count.
+  std::uint32_t id       = 0;     ///< Identifier: 11 or 29 bits.
+  bool          extended = false; ///< 29-bit id.
+  bool          remote = false; ///< RTR: no data, dlc asks for that many bytes.
+  std::uint8_t  dlc    = 0;     ///< Data length, 0 to 8.
+  std::array<std::uint8_t, 8> data{}; ///< Data bytes; the first dlc count.
 
   /// Field by field, all 8 data bytes.
   friend constexpr auto operator==(can_frame const &, can_frame const &)
@@ -48,7 +49,7 @@ enum class CanMode : std::uint8_t { normal, loopback, silent, silent_loopback };
 
 /// Controller settings.
 struct can_config {
-  hertz bitrate = 500'000 * mp_units::si::hertz; ///< Nominal bit rate.
+  hertz   bitrate = 500'000 * mp_units::si::hertz; ///< Nominal bit rate.
   CanMode mode    = CanMode::normal;               ///< Operating mode.
 };
 
@@ -68,9 +69,9 @@ struct canfd_frame {
   std::uint32_t                id       = 0;     ///< Identifier: 11 or 29 bits.
   bool                         extended = false; ///< 29-bit id.
   bool                         fd       = true;  ///< False: a classic frame.
-  bool                         brs      = false; ///< Data phase at data_bitrate.
-  std::uint8_t                 len      = 0;     ///< 0-8, 12, 16, 20, 24, 32, 48, 64.
-  std::array<std::uint8_t, 64> data{};           ///< Data bytes; the first len count.
+  bool                         brs = false; ///< Data phase at data_bitrate.
+  std::uint8_t                 len = 0; ///< 0-8, 12, 16, 20, 24, 32, 48, 64.
+  std::array<std::uint8_t, 64> data{};  ///< Data bytes; the first len count.
 
   /// Field by field, all 64 data bytes.
   friend constexpr auto operator==(canfd_frame const &, canfd_frame const &)
@@ -79,9 +80,11 @@ struct canfd_frame {
 
 /// CAN FD controller settings.
 struct canfd_config {
-  hertz bitrate      = 500'000 * mp_units::si::hertz;   ///< Arbitration phase bit rate.
-  hertz data_bitrate = 2'000'000 * mp_units::si::hertz; ///< Data phase bit rate, with brs.
-  CanMode mode         = CanMode::normal;                 ///< Operating mode.
+  hertz bitrate =
+    500'000 * mp_units::si::hertz; ///< Arbitration phase bit rate.
+  hertz data_bitrate =
+    2'000'000 * mp_units::si::hertz; ///< Data phase bit rate, with brs.
+  CanMode mode = CanMode::normal;    ///< Operating mode.
 };
 
 /// A CAN FD controller: as can_bus with canfd_frame (stm32hal's FDCAN).

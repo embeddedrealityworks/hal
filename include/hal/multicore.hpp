@@ -5,16 +5,21 @@
 /// mailbox channels for telling the other core something is ready.
 ///
 /// @code
-/// struct hsem {                                       // stm32hal: HSEM (H7, WB, WL)
+/// // stm32hal: HSEM (H7, WB, WL)
+/// struct hsem {
 ///   static constexpr unsigned count = 32;
-///   static auto try_lock(unsigned i) -> bool;         // one step, never waits
+///   static auto try_lock(unsigned i) -> bool; // one step, never waits
 ///   static void unlock(unsigned i);
 /// };
-/// struct ipcc {                                       // stm32hal: IPCC (WB, WL)
-///   static constexpr unsigned channels = 6;           // 1 to 6
-///   static auto send(unsigned ch) -> bool;            // false: the last one not taken yet
-///   static auto pending(unsigned ch) -> bool;         // the other core sent
-///   static void done(unsigned ch);                    // taken: its send() may go again
+///
+/// // stm32hal: IPCC (WB, WL)
+/// struct ipcc {
+///   static constexpr unsigned channels = 6; // 1 to 6
+///   // false: the last one not taken yet
+///   static auto               send(unsigned ch) -> bool;
+///   static auto pending(unsigned ch) -> bool; // the other core sent
+///   // taken: its send() may go again
+///   static void done(unsigned ch);
 /// };
 /// @endcode
 ///

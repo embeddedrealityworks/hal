@@ -5,17 +5,21 @@
 ///
 /// @code
 /// template <auto G, hal::audio_config C, typename Handler, typename Dma>
-/// struct audio_out {                       // stm32hal: SPI-I2S (F2, F4, F7), SAI
+/// // stm32hal: SPI-I2S (F2, F4, F7), SAI
+/// struct audio_out {
 ///   static constexpr hal::audio_config settings = C;
-///   using frame_type = hal::audio_frame<C>;
-///   static void start();                   // clocks, DMA circular, Handler::render
+///   using frame_type                            = hal::audio_frame<C>;
+///   // clocks, DMA circular, Handler::render
+///   static void start();
 ///   static void stop();
 ///   static auto running() -> bool;
 /// };
-/// // audio_in<G, C, Handler, Dma>: the same with Handler::consume
-/// // (stm32hal: SPDIFRX; a PDM microphone on DFSDM, MDF, ADF; later I2S/SAI in).
 ///
-/// struct wm8731 {                          // devices: control over I2C
+/// // audio_in<G, C, Handler, Dma>: the same with Handler::consume
+/// // (stm32hal: SPDIFRX; a PDM microphone on DFSDM, MDF, ADF; later I2S/SAI
+/// // in).
+///
+/// struct wm8731 { // devices: control over I2C
 ///   static auto init(hal::milliseconds) -> hal::result<>;
 ///   static auto volume(std::int8_t db, hal::milliseconds) -> hal::result<>;
 ///   static auto mute(bool, hal::milliseconds) -> hal::result<>;
@@ -58,13 +62,13 @@ enum class audio_role : std::uint8_t {
 
 /// Port settings.
 struct audio_config {
-  hertz      rate     = 48'000 * mp_units::si::hertz; ///< Frames per second.
-  std::uint8_t bits     = 24;                           ///< 16, 24 or 32 per sample.
-  std::uint8_t channels = 2;                            ///< 1, 2, or TDM slots.
-  audio_format format   = audio_format::i2s;            ///< Wire layout.
-  audio_role   role     = audio_role::controller;       ///< Clock direction.
-  bool         mclk     = true;                         ///< Drive MCLK at 256 x rate.
-  std::uint16_t frames  = 128;                          ///< Frames per half buffer.
+  hertz         rate     = 48000 * mp_units::si::hertz; ///< Frames per second.
+  std::uint8_t  bits     = 24;                     ///< 16, 24 or 32 per sample.
+  std::uint8_t  channels = 2;                      ///< 1, 2, or TDM slots.
+  audio_format  format   = audio_format::i2s;      ///< Wire layout.
+  audio_role    role     = audio_role::controller; ///< Clock direction.
+  bool          mclk     = true; ///< Drive MCLK at 256 x rate.
+  std::uint16_t frames   = 128;  ///< Frames per half buffer.
 };
 
 /// The frame a port with config C moves: int16_t samples for 16 bits, int32_t
@@ -72,7 +76,8 @@ struct audio_config {
 /// @tparam C the port settings.
 template <audio_config C>
 using audio_frame =
-  frame<std::conditional_t<(C.bits <= 16), std::int16_t, std::int32_t>, C.channels>;
+  frame<std::conditional_t<(C.bits <= 16), std::int16_t, std::int32_t>,
+        C.channels>;
 
 /// A codec's analog input.
 enum class audio_input : std::uint8_t {
@@ -81,7 +86,8 @@ enum class audio_input : std::uint8_t {
   mic,  ///< Microphone, with its bias and preamp.
 };
 
-/// An audio port: a stream with a static `settings` (`config` is its cib configuration).
+/// An audio port: a stream with a static `settings` (`config` is its cib
+/// configuration).
 /// @tparam T the port type.
 template <typename T>
 concept audio_port = stream<T> && requires {
@@ -93,8 +99,8 @@ concept audio_port = stream<T> && requires {
 /// transfers).
 /// @tparam T the codec type.
 template <typename T>
-concept audio_codec = requires(T const &c, std::int8_t db, bool on, audio_input in,
-                               milliseconds t) {
+concept audio_codec = requires(
+  T const &c, std::int8_t db, bool on, audio_input in, milliseconds t) {
   { c.init(t) } -> std::same_as<result<>>;
   { c.volume(db, t) } -> std::same_as<result<>>;
   { c.mute(on, t) } -> std::same_as<result<>>;

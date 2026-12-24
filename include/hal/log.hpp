@@ -34,8 +34,8 @@ namespace erworks::hal::log {
 
 namespace detail {
   using namespace std::string_view_literals;
-  inline constexpr std::array level_text{"MAX"sv,  "FATAL"sv, "ERROR"sv,
-                                         "WARN"sv, "INFO"sv,  "USER1"sv,
+  inline constexpr std::array level_text{"MAX"sv,   "FATAL"sv, "ERROR"sv,
+                                         "WARN"sv,  "INFO"sv,  "USER1"sv,
                                          "USER2"sv, "TRACE"sv};
 
   /// fmt has no formatter for enums: log their value.
@@ -66,8 +66,8 @@ struct config {
         detail::level_text[stdx::to_underlying(logging::get_level(Env{}))];
       static constexpr auto module_name =
         stdx::expand(logging::get_module(Env{}));
-      constexpr auto module = std::string_view{module_name};
-      constexpr auto text = std::string_view{decltype(msg.str)::value};
+      constexpr auto module       = std::string_view{module_name};
+      constexpr auto text         = std::string_view{decltype(msg.str)::value};
       constexpr bool runtime_args = msg.args.size() != 0;
       stdx::for_each(
         [&](auto &out) {

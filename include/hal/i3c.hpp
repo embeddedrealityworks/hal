@@ -6,13 +6,20 @@
 /// the same bus keep using i2c.hpp.
 ///
 /// @code
-/// struct i3c {                                             // stm32hal: I3C
-///   static auto assign(hal::milliseconds) -> hal::result<std::uint8_t>; // ENTDAA: devices found
-///   static auto transfer(std::uint8_t addr, std::span<std::byte const> tx,
-///                        std::span<std::byte> rx, hal::milliseconds) -> hal::result<>;
-///   static auto ccc(std::uint8_t code, std::uint8_t addr, std::span<std::byte> data,
-///                   hal::milliseconds) -> hal::result<>;   // addr 0x7E: broadcast
-///   static auto ibi(hal::milliseconds) -> hal::result<std::uint8_t>; // who interrupted
+/// struct i3c { // stm32hal: I3C
+///   // ENTDAA: devices found
+///   static auto assign(hal::milliseconds) -> hal::result<std::uint8_t>;
+///   static auto transfer(std::uint8_t               addr,
+///                        std::span<std::byte const> tx,
+///                        std::span<std::byte>       rx,
+///                        hal::milliseconds) -> hal::result<>;
+///   static auto ccc(std::uint8_t         code,
+///                   std::uint8_t         addr,
+///                   std::span<std::byte> data,
+///                   // addr 0x7E: broadcast
+///                   hal::milliseconds) -> hal::result<>;
+///   // who interrupted
+///   static auto ibi(hal::milliseconds) -> hal::result<std::uint8_t>;
 /// };
 /// @endcode
 #include <hal/error.hpp>
@@ -31,8 +38,11 @@ namespace erworks::hal {
 /// `ccc(code, addr, data, t)`, `ibi(t)`.
 /// @tparam T the bus type.
 template <typename T>
-concept i3c_bus = requires(T const &b, std::uint8_t a, std::span<std::byte const> tx,
-                           std::span<std::byte> rx, milliseconds t) {
+concept i3c_bus = requires(T const                   &b,
+                           std::uint8_t               a,
+                           std::span<std::byte const> tx,
+                           std::span<std::byte>       rx,
+                           milliseconds               t) {
   { b.assign(t) } -> std::same_as<result<std::uint8_t>>;
   { b.transfer(a, tx, rx, t) } -> std::same_as<result<>>;
   { b.ccc(a, a, rx, t) } -> std::same_as<result<>>;

@@ -5,9 +5,11 @@
 /// timer with DMA.
 ///
 /// @code
-/// using strip = hal::device::ws2812<hal::spi_controller<mcu::spi1>>;   // devices
+/// // devices
+/// using strip = hal::device::ws2812<hal::spi_controller<mcu::spi1>>;
 /// std::array<hal::rgb888, 30> leds{};
-/// strip{}.write(leds) | async::start_detached(); // leds must live until it completes
+/// // leds must live until it completes
+/// strip{}.write(leds) | async::start_detached();
 /// @endcode
 #include <hal/display.hpp>
 #include <hal/error.hpp>

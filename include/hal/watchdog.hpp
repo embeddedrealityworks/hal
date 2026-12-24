@@ -25,8 +25,13 @@ namespace erworks::hal {
 
 /// Watchdog settings.
 struct watchdog_config {
-  milliseconds timeout = 1000U * mp_units::si::milli<mp_units::si::second>; ///< Reset unless kicked within this.
-  milliseconds window  = 0U * mp_units::si::milli<mp_units::si::second>;    ///< Earliest kick (windowed watchdogs only); 0: any time.
+  milliseconds timeout =
+    1000U * mp_units::si::milli<mp_units::si::second>; ///< Reset unless kicked
+                                                       ///< within this.
+  milliseconds window =
+    0U * mp_units::si::milli<mp_units::si::second>; ///< Earliest kick (windowed
+                                                    ///< watchdogs only); 0: any
+                                                    ///< time.
 };
 
 /// What reset the chip last, from the platform's reset flags.

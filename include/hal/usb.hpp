@@ -11,10 +11,14 @@
 /// `usb::device`'s constructor.
 ///
 /// @code
-/// struct usb_cdc {                                         // middleware usb, on a controller
-///   void init(hal::usb_config const &);                    // pull-up on, enumerate
-///   static auto connected() -> bool;                       // configured, port open
-///   static auto write(std::span<std::uint8_t const>, hal::milliseconds) -> hal::result<>;
+/// // middleware usb, on a controller
+/// struct usb_cdc {
+///   // pull-up on, enumerate
+///   void        init(hal::usb_config const &);
+///   // configured, port open
+///   static auto connected() -> bool;
+///   static auto write(std::span<std::uint8_t const>, hal::milliseconds)
+///     -> hal::result<>;
 ///   // What arrived, up to rx.size(); 0 bytes in time: Error::timeout.
 ///   static auto read(std::span<std::uint8_t>, hal::milliseconds)
 ///     -> hal::result<std::size_t>;
@@ -38,8 +42,8 @@ namespace erworks::hal {
 
 /// Device descriptor settings.
 struct usb_config {
-  std::uint16_t    vid          = 0x0483;    ///< Vendor id; ST's, use your own for products.
-  std::uint16_t    pid          = 0x5740;    ///< Product id; ST's VCP.
+  std::uint16_t vid = 0x0483; ///< Vendor id; ST's, use your own for products.
+  std::uint16_t pid = 0x5740; ///< Product id; ST's VCP.
   std::string_view manufacturer = "erworks"; ///< Manufacturer string.
   std::string_view product      = "hal";     ///< Product string.
 };
@@ -59,6 +63,7 @@ struct usb_event {
     suspend, ///< Bus idle for 3 ms.
     resume,  ///< Bus activity again.
   } kind = none;
+
   std::uint8_t ep = 0; ///< Endpoint address, for out and in.
 };
 
@@ -74,9 +79,12 @@ struct usb_event {
 /// - `poll()` one event, or none.
 /// @tparam T the controller type.
 template <typename T>
-concept usb_controller = requires(T &u, std::span<std::uint8_t const> tx,
-                                  std::span<std::uint8_t> rx, std::uint8_t ep,
-                                  std::uint16_t n, bool on) {
+concept usb_controller = requires(T                            &u,
+                                  std::span<std::uint8_t const> tx,
+                                  std::span<std::uint8_t>       rx,
+                                  std::uint8_t                  ep,
+                                  std::uint16_t                 n,
+                                  bool                          on) {
   { u.init() } -> std::same_as<void>;
   { u.connect(on) } -> std::same_as<void>;
   { u.set_address(ep) } -> std::same_as<void>;
@@ -104,21 +112,29 @@ enum class usb_speed : std::uint8_t {
 /// shortcut: one device, no hub; hubs need split routing per port.
 /// @tparam T the controller type.
 template <typename T>
-concept usb_host_controller = requires(T &h, std::uint8_t a, std::span<std::uint8_t const, 8> s,
-                                       std::span<std::uint8_t> d, milliseconds t) {
+concept usb_host_controller = requires(T                               &h,
+                                       std::uint8_t                     a,
+                                       std::span<std::uint8_t const, 8> s,
+                                       std::span<std::uint8_t>          d,
+                                       milliseconds                     t) {
   { h.init() } -> std::same_as<void>;
   { h.connected() } -> std::same_as<bool>;
   { h.reset_port(t) } -> std::same_as<result<usb_speed>>;
   { h.control(a, s, d, t) } -> std::same_as<result<std::size_t>>;
-  { h.transfer(a, a, usb_ep_type::bulk, d, t) } -> std::same_as<result<std::size_t>>;
+  {
+    h.transfer(a, a, usb_ep_type::bulk, d, t)
+  } -> std::same_as<result<std::size_t>>;
 };
 
 /// A USB CDC serial device: `init(config)`, `connected()`, `write(tx, t)` and
 /// `read(rx, t)` (the bytes that arrived).
 /// @tparam T the device type.
 template <typename T>
-concept usb_serial = requires(T &u, usb_config const &c, std::span<std::uint8_t const> tx,
-                              std::span<std::uint8_t> rx, milliseconds t) {
+concept usb_serial = requires(T                            &u,
+                              usb_config const             &c,
+                              std::span<std::uint8_t const> tx,
+                              std::span<std::uint8_t>       rx,
+                              milliseconds                  t) {
   { u.init(c) } -> std::same_as<void>;
   { u.connected() } -> std::same_as<bool>;
   { u.write(tx, t) } -> std::same_as<result<>>;

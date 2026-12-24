@@ -5,24 +5,38 @@
 /// verification (PKA).
 ///
 /// @code
-/// struct aes {                                            // stm32hal
-///   static auto key(std::span<std::byte const> k, hal::milliseconds) -> hal::result<>; // 16 or 32
-///   static auto run(hal::aes_mode, bool encrypt, std::span<std::byte const, 16> iv,
-///                   std::span<std::byte const> in, std::span<std::byte> out,
+/// struct aes { // stm32hal
+///   // 16 or 32
+///   static auto key(std::span<std::byte const> k, hal::milliseconds)
+///     -> hal::result<>;
+///   static auto run(hal::aes_mode,
+///                   bool                           encrypt,
+///                   std::span<std::byte const, 16> iv,
+///                   std::span<std::byte const>     in,
+///                   std::span<std::byte>           out,
 ///                   hal::milliseconds) -> hal::result<>;
 /// };
+///
 /// struct sha256 {
 ///   static void begin();
-///   static auto update(std::span<std::byte const>, hal::milliseconds) -> hal::result<>;
-///   static auto finish(hal::milliseconds) -> hal::result<std::array<std::byte, 32>>;
+///   static auto update(std::span<std::byte const>, hal::milliseconds)
+///     -> hal::result<>;
+///   static auto finish(hal::milliseconds)
+///     -> hal::result<std::array<std::byte, 32>>;
 /// };
-/// struct ecdsa {                                         // stm32hal: PKA
+///
+/// struct ecdsa { // stm32hal: PKA
 ///   static auto init(hal::milliseconds) -> hal::result<>;
-///   static auto verify(std::span<std::byte const, 32> hash, hal::p256_public_key const &,
-///                      hal::p256_signature const &, hal::milliseconds) -> hal::result<bool>;
+///   static auto verify(std::span<std::byte const, 32> hash,
+///                      hal::p256_public_key const &,
+///                      hal::p256_signature const &,
+///                      hal::milliseconds) -> hal::result<bool>;
 /// };
-/// struct otfdec {                                        // stm32hal: OTFDEC
-///   static auto region(std::uint8_t n, hal::decrypt_region const &) -> hal::result<>; // n: 0-3
+///
+/// struct otfdec { // stm32hal: OTFDEC
+///   // n: 0-3
+///   static auto region(std::uint8_t n, hal::decrypt_region const &)
+///     -> hal::result<>;
 ///   static void disable(std::uint8_t n);
 /// };
 /// @endcode
@@ -59,9 +73,13 @@ enum class aes_mode : std::uint8_t {
 /// AES: `key(bytes, t)` then `run(mode, encrypt, iv, in, out, t)`.
 /// @tparam T the cipher type.
 template <typename T>
-concept aes_cipher = requires(T const &c, aes_mode m, bool enc, std::span<std::byte const> k,
-                              std::span<std::byte const, 16> iv, std::span<std::byte> out,
-                              milliseconds t) {
+concept aes_cipher = requires(T const                       &c,
+                              aes_mode                       m,
+                              bool                           enc,
+                              std::span<std::byte const>     k,
+                              std::span<std::byte const, 16> iv,
+                              std::span<std::byte>           out,
+                              milliseconds                   t) {
   { c.key(k, t) } -> std::same_as<result<>>;
   { c.run(m, enc, iv, k, out, t) } -> std::same_as<result<>>;
 };
@@ -69,11 +87,12 @@ concept aes_cipher = requires(T const &c, aes_mode m, bool enc, std::span<std::b
 /// SHA-256, fed in pieces: `begin()`, `update(bytes, t)`, `finish(t)`.
 /// @tparam T the hash type.
 template <typename T>
-concept hash_unit = requires(T const &h, std::span<std::byte const> in, milliseconds t) {
-  { h.begin() } -> std::same_as<void>;
-  { h.update(in, t) } -> std::same_as<result<>>;
-  { h.finish(t) } -> std::same_as<result<std::array<std::byte, 32>>>;
-};
+concept hash_unit =
+  requires(T const &h, std::span<std::byte const> in, milliseconds t) {
+    { h.begin() } -> std::same_as<void>;
+    { h.update(in, t) } -> std::same_as<result<>>;
+    { h.finish(t) } -> std::same_as<result<std::array<std::byte, 32>>>;
+  };
 
 /// A P-256 public key: the point (x, y), 32 big-endian bytes each.
 struct p256_public_key {
@@ -105,17 +124,21 @@ struct decrypt_region {
 /// unit did not take, Error::denied for a locked region), `disable(n)`.
 /// @tparam T the decryptor type.
 template <typename T>
-concept memory_decryptor = requires(T const &d, std::uint8_t n, decrypt_region const &r) {
-  { d.region(n, r) } -> std::same_as<result<>>;
-  d.disable(n);
-};
+concept memory_decryptor =
+  requires(T const &d, std::uint8_t n, decrypt_region const &r) {
+    { d.region(n, r) } -> std::same_as<result<>>;
+    d.disable(n);
+  };
 
 /// ECDSA P-256 verification: `init(t)`, `verify(hash, key, signature, t)`;
 /// true for a valid signature, false for any other.
 /// @tparam T the verifier type.
 template <typename T>
-concept ecdsa_verifier = requires(T const &v, std::span<std::byte const, 32> h, p256_public_key const &k,
-                                  p256_signature const &s, milliseconds t) {
+concept ecdsa_verifier = requires(T const                       &v,
+                                  std::span<std::byte const, 32> h,
+                                  p256_public_key const         &k,
+                                  p256_signature const          &s,
+                                  milliseconds                   t) {
   { v.init(t) } -> std::same_as<result<>>;
   { v.verify(h, k, s, t) } -> std::same_as<result<bool>>;
 };

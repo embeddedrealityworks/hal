@@ -28,11 +28,14 @@ struct camera_config {
   std::uint16_t height = 240;   ///< Rows per frame.
   bool          jpeg   = false; ///< Compressed stream (length varies).
   bool pclk_rising = true;  ///< Data sampled on the pixel clock's rising edge.
-  bool hsync_high  = false; ///< HSYNC's level during line blanking (DCMI HSPOL; PSSI: DE is valid at the other).
-  bool vsync_high  = false; ///< VSYNC's level during frame blanking (DCMI VSPOL).
+  bool hsync_high  = false; ///< HSYNC's level during line blanking (DCMI HSPOL;
+                            ///< PSSI: DE is valid at the other).
+  bool vsync_high =
+    false; ///< VSYNC's level during frame blanking (DCMI VSPOL).
 };
 
-/// A camera port: a stream with a static `settings` (`config` is its cib configuration).
+/// A camera port: a stream with a static `settings` (`config` is its cib
+/// configuration).
 /// @tparam T the port type.
 template <typename T>
 concept camera_port = stream<T> && requires {

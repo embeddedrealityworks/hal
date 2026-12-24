@@ -7,11 +7,14 @@
 ///
 /// @code
 /// template <auto G, hal::qspi_config C>
-/// struct qspi {                                              // stm32hal
+/// struct qspi { // stm32hal
 ///   static auto init() -> hal::result<>;
-///   static auto transfer(hal::qspi_command const &, std::span<std::uint8_t const> tx,
-///                        std::span<std::uint8_t> rx, hal::milliseconds) -> hal::result<>;
-///   static auto map(hal::qspi_command const &read) -> hal::result<>; // mapped mode
+///   static auto transfer(hal::qspi_command const &,
+///                        std::span<std::uint8_t const> tx,
+///                        std::span<std::uint8_t>       rx,
+///                        hal::milliseconds) -> hal::result<>;
+///   // mapped mode
+///   static auto map(hal::qspi_command const &read) -> hal::result<>;
 ///   static auto base() -> std::byte const *;
 /// };
 /// @endcode
@@ -34,30 +37,35 @@ namespace erworks::hal {
 /// Data lines a command phase uses; none leaves the phase out.
 enum class QspiLines : std::uint8_t { none, single, dual, quad, octal };
 
-/// One command: instruction, address, dummy cycles and data phases, each on its own lines.
+/// One command: instruction, address, dummy cycles and data phases, each on its
+/// own lines.
 struct qspi_command {
-  std::uint8_t  instruction = 0;                       ///< Instruction byte.
-  QspiLines     instruction_lines = QspiLines::single; ///< Instruction phase lines.
-  std::uint32_t address = 0;                           ///< Address.
-  std::uint8_t  address_bytes = 3;                     ///< Address bytes: 1 to 4.
-  QspiLines     address_lines = QspiLines::none;       ///< Address phase lines; none: no address.
-  std::uint8_t  dummy_cycles = 0;                      ///< Dummy clocks before the data.
-  QspiLines     data_lines = QspiLines::none;          ///< Data phase lines; none: no data.
+  std::uint8_t instruction    = 0;                 ///< Instruction byte.
+  QspiLines instruction_lines = QspiLines::single; ///< Instruction phase lines.
+  std::uint32_t address       = 0;                 ///< Address.
+  std::uint8_t  address_bytes = 3;                 ///< Address bytes: 1 to 4.
+  QspiLines     address_lines =
+    QspiLines::none;             ///< Address phase lines; none: no address.
+  std::uint8_t dummy_cycles = 0; ///< Dummy clocks before the data.
+  QspiLines data_lines = QspiLines::none; ///< Data phase lines; none: no data.
 };
 
 /// Controller settings.
 struct qspi_config {
-  hertz      max_speed  = 50'000'000 * mp_units::si::hertz; ///< The fastest clock at or under this.
-  std::uint8_t size_log2  = 24;                               ///< Flash bytes, as 2^n.
+  hertz max_speed =
+    50'000'000 * mp_units::si::hertz; ///< The fastest clock at or under this.
+  std::uint8_t size_log2 = 24;        ///< Flash bytes, as 2^n.
 };
 
 /// A quad/octal SPI controller: `init()`, `transfer(cmd, tx, rx, t)`,
 /// `map(cmd)` into memory-mapped mode and `base()`.
 /// @tparam T the controller type.
 template <typename T>
-concept qspi_bus = requires(T const &q, qspi_command const &c,
+concept qspi_bus = requires(T const                      &q,
+                            qspi_command const           &c,
                             std::span<std::uint8_t const> tx,
-                            std::span<std::uint8_t> rx, milliseconds t) {
+                            std::span<std::uint8_t>       rx,
+                            milliseconds                  t) {
   { q.init() } -> std::same_as<result<>>;
   { q.transfer(c, tx, rx, t) } -> std::same_as<result<>>;
   { q.map(c) } -> std::same_as<result<>>;

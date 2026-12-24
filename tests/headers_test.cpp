@@ -1,4 +1,5 @@
-// Every header compiles in one build; interfaces without a test of their own have no other check.
+// Every header compiles in one build; interfaces without a test of their own
+// have no other check.
 #include <hal/adc.hpp>
 #include <hal/analog.hpp>
 #include <hal/audio.hpp>
@@ -44,4 +45,6 @@
 #include <hal/wait.hpp>
 #include <hal/watchdog.hpp>
 
-auto main() -> int { return 0; }
+auto main() -> int {
+  return 0;
+}

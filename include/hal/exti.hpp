@@ -23,7 +23,8 @@ namespace erworks::hal {
 /// @addtogroup exti
 /// @{
 
-/// A pin interrupt: `enable()`, `disable()` and `wait(timeout)` for the next edge.
+/// A pin interrupt: `enable()`, `disable()` and `wait(timeout)` for the next
+/// edge.
 /// @tparam T the interrupt type.
 template <typename T>
 concept pin_interrupt = requires(T const &i, milliseconds t) {

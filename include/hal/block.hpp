@@ -6,9 +6,10 @@
 /// sits on either.
 ///
 /// @code
-/// struct sd_card {                                                // stm32hal
-///   static auto init() -> async::sender auto;          // card identified
-///   static auto block_count() -> std::uint32_t;                   // 0 before init
+/// struct sd_card {                            // stm32hal
+///   static auto init() -> async::sender auto; // card identified
+///   // 0 before init
+///   static auto block_count() -> std::uint32_t;
 ///   static auto read(std::uint32_t lba, std::span<std::byte> blocks)
 ///     -> async::sender auto;
 ///   static auto write(std::uint32_t lba, std::span<std::byte const> blocks)
@@ -39,8 +40,9 @@ inline constexpr std::size_t block_size = 512;
 /// `write(lba, blocks)`; spans are whole blocks.
 /// @tparam T the device type.
 template <typename T>
-concept block_device = requires(T const &d, std::uint32_t lba,
-                                std::span<std::byte> rx,
+concept block_device = requires(T const                   &d,
+                                std::uint32_t              lba,
+                                std::span<std::byte>       rx,
                                 std::span<std::byte const> tx) {
   { d.init() } -> async::sender_of<async::set_value_t()>;
   { d.block_count() } -> std::same_as<std::uint32_t>;

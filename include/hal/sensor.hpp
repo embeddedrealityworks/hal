@@ -7,16 +7,17 @@
 /// satisfies several concepts, since each has its own function name.
 ///
 /// @code
-/// struct bme280 {                                   // devices, on I2C or SPI
+/// struct bme280 { // devices, on I2C or SPI
 ///   static auto init() -> async::sender auto;
-///   static auto temperature() -> async::sender auto; // completes with millicelsius
-///   static auto pressure() -> async::sender auto;    // pascals
-///   static auto humidity() -> async::sender auto;    // permille_rh
+///   // completes with millicelsius
+///   static auto temperature() -> async::sender auto;
+///   static auto pressure() -> async::sender auto; // pascals
+///   static auto humidity() -> async::sender auto; // permille_rh
 /// };
 /// @endcode
 ///
-/// Each function returns a sender that completes with the quantity or fails with an
-/// Error.
+/// Each function returns a sender that completes with the quantity or fails
+/// with an Error.
 ///
 /// The MCU's own temperature sensor is a temperature_sensor too (adc.hpp).
 #include <hal/error.hpp>
@@ -35,10 +36,11 @@ namespace erworks::hal {
 
 /// Temperature in thousandths of a degree Celsius, as a difference from 0 °C
 /// (make one with `mp_units::delta<si::milli<si::degree_Celsius>>(21500)`).
-using millicelsius = mp_units::quantity<mp_units::si::milli<mp_units::si::degree_Celsius>,
-                                        std::int32_t>;
+using millicelsius =
+  mp_units::quantity<mp_units::si::milli<mp_units::si::degree_Celsius>,
+                     std::int32_t>;
 /// Pressure in pascals.
-using pascals = mp_units::quantity<mp_units::si::pascal, std::uint32_t>;
+using pascals     = mp_units::quantity<mp_units::si::pascal, std::uint32_t>;
 /// Relative humidity in tenths of a percent, 0 to 1000.
 using permille_rh = std::uint16_t;
 /// Acceleration in mm/s².
@@ -48,10 +50,12 @@ using mm_per_s2 =
                      std::int32_t>;
 /// Angular rate in thousandths of a degree per second.
 using mdeg_per_s =
-  mp_units::quantity<mp_units::si::milli<mp_units::si::degree> / mp_units::si::second,
+  mp_units::quantity<mp_units::si::milli<mp_units::si::degree> /
+                       mp_units::si::second,
                      std::int32_t>;
 /// Magnetic flux density in nanotesla.
-using nanotesla = mp_units::quantity<mp_units::si::nano<mp_units::si::tesla>, std::int32_t>;
+using nanotesla =
+  mp_units::quantity<mp_units::si::nano<mp_units::si::tesla>, std::int32_t>;
 /// Illuminance in lux.
 using lux = mp_units::quantity<mp_units::si::lux, std::uint32_t>;
 
@@ -64,7 +68,8 @@ struct vec3 {
   Q z{}; ///< Z axis.
 
   /// Axis by axis.
-  friend constexpr auto operator==(vec3 const &, vec3 const &) -> bool = default;
+  friend constexpr auto operator==(vec3 const &, vec3 const &)
+    -> bool = default;
 };
 
 /// `temperature()`.
@@ -99,14 +104,18 @@ concept accelerometer = requires(T const &s) {
 /// @tparam T the sensor type.
 template <typename T>
 concept gyroscope = requires(T const &s) {
-  { s.angular_rate() } -> async::sender_of<async::set_value_t(vec3<mdeg_per_s>)>;
+  {
+    s.angular_rate()
+  } -> async::sender_of<async::set_value_t(vec3<mdeg_per_s>)>;
 };
 
 /// `magnetic_field()`, three axes.
 /// @tparam T the sensor type.
 template <typename T>
 concept magnetometer = requires(T const &s) {
-  { s.magnetic_field() } -> async::sender_of<async::set_value_t(vec3<nanotesla>)>;
+  {
+    s.magnetic_field()
+  } -> async::sender_of<async::set_value_t(vec3<nanotesla>)>;
 };
 
 /// `illuminance()`.

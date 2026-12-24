@@ -2,14 +2,16 @@
 
 /// @defgroup usb_pd USB PD
 /// USB Type-C and Power Delivery, sink side: what the cable offers, and
-/// asking a PD source for a voltage. UCPD (G0, G4, L5, U5, H5, H7R/S, N6) or a PD chip
-/// (FUSB302, STUSB4500) implements it.
+/// asking a PD source for a voltage. UCPD (G0, G4, L5, U5, H5, H7R/S, N6) or a
+/// PD chip (FUSB302, STUSB4500) implements it.
 ///
 /// @code
-/// struct pd {                                           // stm32hal: UCPD
-///   static auto offer() -> hal::type_c_current;         // from CC, before PD
-///   static auto request(hal::millivolts, std::uint16_t milliamps, hal::milliseconds)
-///     -> hal::result<>;                                 // Error::denied: not offered
+/// struct pd {                                   // stm32hal: UCPD
+///   static auto offer() -> hal::type_c_current; // from CC, before PD
+///   static auto
+///     request(hal::millivolts, std::uint16_t milliamps, hal::milliseconds)
+///     // Error::denied: not offered
+///     -> hal::result<>;
 /// };
 /// @endcode
 ///
@@ -37,10 +39,11 @@ enum class type_c_current : std::uint8_t {
 /// A sink port: `offer()` and `request(voltage, current, t)`.
 /// @tparam T the port type.
 template <typename T>
-concept pd_sink = requires(T const &p, millivolts v, std::uint16_t ma, milliseconds t) {
-  { p.offer() } -> std::same_as<type_c_current>;
-  { p.request(v, ma, t) } -> std::same_as<result<>>;
-};
+concept pd_sink =
+  requires(T const &p, millivolts v, std::uint16_t ma, milliseconds t) {
+    { p.offer() } -> std::same_as<type_c_current>;
+    { p.request(v, ma, t) } -> std::same_as<result<>>;
+  };
 
 /// @}
 } // namespace erworks::hal

@@ -35,7 +35,8 @@ struct frame {
   std::array<S, N> ch{}; ///< The samples, channel 0 first.
 
   /// Sample by sample.
-  friend constexpr auto operator==(frame const &, frame const &) -> bool = default;
+  friend constexpr auto operator==(frame const &, frame const &)
+    -> bool = default;
 };
 
 /// A handler that fills outgoing halves: `H::render(span<F>)`.

@@ -5,18 +5,24 @@
 ///
 /// @code
 /// template <auto G, unsigned N, hal::comparator_config C>
-/// struct comparator {                 // stm32hal: comparator N of COMP (every family with one)
+/// // stm32hal: comparator N of COMP (every family with one)
+/// struct comparator {
 ///   static void init();
-///   static auto output() -> bool;     // plus input above minus input
+///   static auto output() -> bool; // plus input above minus input
 /// };
+///
 /// template <auto G, unsigned N, hal::opamp_config C>
-/// struct opamp {                      // stm32hal: op-amp N of OPAMP (every family with one)
+/// // stm32hal: op-amp N of OPAMP (every family with one)
+/// struct opamp {
 ///   static void init();
 /// };
+///
 /// template <auto G, hal::vref_config C>
-/// struct vref {                       // stm32hal: VREFBUF
-///   static auto init() -> hal::result<>; // buffer on, VREF+ driven; Error::timeout: never ready
-///   static void off();                   // VREF+ high impedance, for an external reference
+/// struct vref { // stm32hal: VREFBUF
+///   // buffer on, VREF+ driven; Error::timeout: never ready
+///   static auto init() -> hal::result<>;
+///   // VREF+ high impedance, for an external reference
+///   static void off();
 /// };
 /// @endcode
 ///
@@ -33,19 +39,21 @@ namespace erworks::hal {
 
 /// Comparator settings.
 struct comparator_config {
-  std::uint8_t plus     = 0;     ///< Plus input: a mux selection from the reference manual.
+  std::uint8_t plus =
+    0; ///< Plus input: a mux selection from the reference manual.
   std::uint8_t minus    = 0;     ///< Minus input: a mux selection.
   bool         inverted = false; ///< Output inverted.
 };
 
-/// How the op-amp is wired: unity follower, internal gain (PGA), or external feedback.
+/// How the op-amp is wired: unity follower, internal gain (PGA), or external
+/// feedback.
 enum class OpampMode : std::uint8_t { follower, pga, external };
 
 /// Op-amp settings.
 struct opamp_config {
-  OpampMode    mode  = OpampMode::follower; ///< Wiring.
-  std::uint8_t gain  = 2;                   ///< PGA gain: 2, 4, 8 or 16.
-  std::uint8_t plus  = 0;                   ///< Plus input: a mux selection.
+  OpampMode    mode = OpampMode::follower; ///< Wiring.
+  std::uint8_t gain = 2;                   ///< PGA gain: 2, 4, 8 or 16.
+  std::uint8_t plus = 0;                   ///< Plus input: a mux selection.
 };
 
 /// A comparator: `init()`, and `output()`, true while plus is above minus.
@@ -58,7 +66,8 @@ concept analog_comparator = requires(T const &c) {
 
 /// Voltage reference buffer settings.
 struct vref_config {
-  std::uint8_t scale = 0; ///< The output voltage: a scale number from the reference manual (VRS).
+  std::uint8_t scale =
+    0; ///< The output voltage: a scale number from the reference manual (VRS).
 };
 
 /// An op-amp: `init()` and it runs.

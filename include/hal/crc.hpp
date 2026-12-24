@@ -36,7 +36,9 @@ struct soft_crc {
   mutable std::uint32_t crc = 0xFFFF'FFFFU; ///< So far.
 
   /// Back to the init value.
-  void reset() const { crc = 0xFFFF'FFFFU; }
+  void reset() const {
+    crc = 0xFFFF'FFFFU;
+  }
 
   /// Adds data.
   /// @param data the bytes, as little-endian words.
@@ -45,8 +47,8 @@ struct soft_crc {
     for (std::size_t i = 0; i < data.size(); i += 4) {
       std::uint32_t w = 0;
       for (std::size_t k = 0; k < 4; ++k) {
-        auto const b = i + k < data.size() ? data[i + k] : std::byte{0xFF};
-        w |= std::to_integer<std::uint32_t>(b) << (8 * k);
+        auto const b  = i + k < data.size() ? data[i + k] : std::byte{0xFF};
+        w            |= std::to_integer<std::uint32_t>(b) << (8 * k);
       }
       crc ^= w;
       for (int bit = 0; bit < 32; ++bit) {
@@ -56,6 +58,7 @@ struct soft_crc {
     return crc;
   }
 };
+
 static_assert(crc_unit<soft_crc>);
 
 /// @}

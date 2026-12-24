@@ -7,9 +7,11 @@
 /// @code
 /// struct chip {                                        // stm32hal
 ///   static auto uid() -> std::array<std::uint8_t, 12>; // factory unique id
-///   static auto flash_kb() -> std::uint32_t;           // from the flash size register
+///   // from the flash size register
+///   static auto flash_kb() -> std::uint32_t;
 ///   [[noreturn]] static void reset();
-///   [[noreturn]] static void enter_bootloader();       // system memory, as BOOT0 would
+///   // system memory, as BOOT0 would
+///   [[noreturn]] static void enter_bootloader();
 /// };
 /// @endcode
 ///
@@ -17,13 +19,18 @@
 /// menu entry (enter_bootloader).
 ///
 /// @code
-/// struct icache {                                      // stm32hal: ICACHE, DCACHE, flash ART
+/// // stm32hal: ICACHE, DCACHE, flash ART
+/// struct icache {
 ///   static void enable();
 ///   static void disable();
-///   static void flush();                               // dirty lines written back, all dropped
+///   // dirty lines written back, all dropped
+///   static void flush();
 /// };
-/// struct sram2_ecc {                                   // stm32hal: RAMCFG, RAMECC
-///   static void init();                                // checking (and latching) on
+///
+/// // stm32hal: RAMCFG, RAMECC
+/// struct sram2_ecc {
+///   // checking (and latching) on
+///   static void init();
 ///   static auto status() -> hal::ecc_status;
 ///   static void clear();
 /// };
@@ -49,12 +56,15 @@ concept chip_info = requires(T const &c) {
 
 /// What an ECC or parity check of a memory has seen since the last clear().
 struct ecc_status {
-  bool          corrected   = false; ///< A single-bit error, fixed on read.
-  bool          uncorrected = false; ///< A double-bit (or parity) error: the data is bad.
-  std::uint32_t address     = 0;     ///< Where the last one was, when the part latches it.
+  bool corrected = false; ///< A single-bit error, fixed on read.
+  bool uncorrected =
+    false; ///< A double-bit (or parity) error: the data is bad.
+  std::uint32_t address =
+    0; ///< Where the last one was, when the part latches it.
 
   /// Field by field.
-  friend constexpr auto operator==(ecc_status const &, ecc_status const &) -> bool = default;
+  friend constexpr auto operator==(ecc_status const &, ecc_status const &)
+    -> bool = default;
 };
 
 /// A memory's error checking: `init()`, `status()`, `clear()`.

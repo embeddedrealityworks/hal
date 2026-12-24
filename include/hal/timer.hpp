@@ -5,35 +5,42 @@
 ///
 /// @code
 /// template <auto G, hal::pwm_config C>
-/// struct pwm {                                   // stm32hal: TIMx channels
-///   static void init();                          // C.frequency, outputs off
+/// struct pwm {          // stm32hal: TIMx channels
+///   static void init(); // C.frequency, outputs off
 ///   static void duty(unsigned channel, std::uint16_t permille); // 0 to 1000
 /// };
+///
 /// template <auto G, unsigned Channel>
-/// struct capture {                               // input capture
+/// struct capture { // input capture
 ///   static void init();
 ///   // The last full period and high time; none in time: Error::timeout.
 ///   static auto read(hal::milliseconds) -> hal::result<hal::pulse>;
 /// };
+///
 /// template <auto G, hal::hertz Rate>
-/// struct periodic {                              // update event
+/// struct periodic { // update event
 ///   static void start();
 ///   static auto wait(hal::milliseconds) -> hal::result<>; // next tick
 /// };
+///
 /// template <auto G, hal::encoder_config C>
-/// struct encoder {                               // encoder mode (TIM, LPTIM)
+/// struct encoder { // encoder mode (TIM, LPTIM)
 ///   static void init();
-///   static auto count() -> std::int32_t;         // edges since reset, signed
+///   static auto count() -> std::int32_t; // edges since reset, signed
 ///   static void reset();
 /// };
+///
 /// template <auto G, hal::complementary_config C>
-/// struct bridge : pwm<G, ...> {                  // advanced timers (TIM1/8, HRTIM)
-///   static void outputs(bool on);                // MOE: both sides on, or all off
+/// // advanced timers (TIM1/8, HRTIM)
+/// struct bridge : pwm<G, ...> {
+///   // MOE: both sides on, or all off
+///   static void outputs(bool on);
 /// };
+///
 /// template <auto G, unsigned Channel>
-/// struct one_pulse {                             // one pulse mode
+/// struct one_pulse { // one pulse mode
 ///   static void init(std::uint32_t width_us);
-///   static void fire();                          // or from a trigger input
+///   static void fire(); // or from a trigger input
 /// };
 /// @endcode
 ///
@@ -52,8 +59,8 @@ namespace erworks::hal {
 
 /// PWM settings.
 struct pwm_config {
-  hertz frequency = 1'000 * mp_units::si::hertz; ///< PWM frequency.
-  bool    inverted  = false;                       ///< Active low outputs.
+  hertz frequency = 1000 * mp_units::si::hertz; ///< PWM frequency.
+  bool  inverted  = false;                      ///< Active low outputs.
 };
 
 /// Quadrature encoder settings.
@@ -65,8 +72,8 @@ struct encoder_config {
 /// Complementary PWM settings: a pwm_config with dead time between the high
 /// and low sides.
 struct complementary_config {
-  hertz       frequency    = 20'000 * mp_units::si::hertz; ///< PWM frequency.
-  std::uint16_t dead_time_ns = 500;                          ///< Both sides off this long.
+  hertz         frequency    = 20000 * mp_units::si::hertz; ///< PWM frequency.
+  std::uint16_t dead_time_ns = 500; ///< Both sides off this long.
 };
 
 /// A measured pulse train, in microseconds.
@@ -75,16 +82,18 @@ struct pulse {
   std::uint32_t width_us  = 0; ///< High time.
 
   /// Field by field.
-  friend constexpr auto operator==(pulse const &, pulse const &) -> bool = default;
+  friend constexpr auto operator==(pulse const &, pulse const &)
+    -> bool = default;
 };
 
 /// A PWM timer: `init()` and `duty(channel, permille)`, 0 to 1000.
 /// @tparam T the timer type.
 template <typename T>
-concept pwm_output = requires(T const &p, unsigned channel, std::uint16_t permille) {
-  { p.init() } -> std::same_as<void>;
-  { p.duty(channel, permille) } -> std::same_as<void>;
-};
+concept pwm_output =
+  requires(T const &p, unsigned channel, std::uint16_t permille) {
+    { p.init() } -> std::same_as<void>;
+    { p.duty(channel, permille) } -> std::same_as<void>;
+  };
 
 /// An input capture: `init()` and `read(timeout)`, the last full period.
 /// @tparam T the capture type.
