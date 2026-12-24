@@ -21,6 +21,7 @@
 #include <stdx/tuple_algorithms.hpp>
 #include <stdx/utility.hpp>
 
+#include <fmt/compile.h>
 #include <fmt/format.h>
 
 #include <array>
@@ -66,9 +67,9 @@ struct config {
         detail::level_text[stdx::to_underlying(logging::get_level(Env{}))];
       static constexpr auto module_name =
         stdx::expand(logging::get_module(Env{}));
-      constexpr auto module       = std::string_view{module_name};
-      constexpr auto text         = std::string_view{decltype(msg.str)::value};
-      constexpr bool runtime_args = msg.args.size() != 0;
+      constexpr auto        module = std::string_view{module_name};
+      static constexpr auto text   = std::string_view{decltype(msg.str)::value};
+      constexpr bool        runtime_args = msg.args.size() != 0;
       stdx::for_each(
         [&](auto &out) {
           // Compile-time text is copied: fmt only formats runtime arguments.
@@ -83,7 +84,8 @@ struct config {
           put("]: ");
           if constexpr (runtime_args) {
             msg.args.apply([&](auto const &...args) {
-              out = ::fmt::format_to(out, text, detail::loggable(args)...);
+              out = ::fmt::format_to(out, FMT_COMPILE(text),
+                                     detail::loggable(args)...);
             });
           } else {
             put(text);
