@@ -2,24 +2,25 @@
 
 /// @defgroup can CAN
 /// CAN controller interface: classic frames (11- or 29-bit id, up to 8
-/// bytes), blocking with timeouts. The platform controller implements:
+/// bytes). The platform controller implements:
 ///
 /// @code
 /// template <auto G, hal::can_config C>
 /// struct can {                                    // stm32hal
-///   static auto init() -> hal::result<>;          // bit timing, mode, filters
-///   // Done when the frame is acknowledged; none in time: aborted,
-///   // Error::timeout.
-///   static auto send(hal::can_frame const &, hal::milliseconds) -> hal::result<>;
-///   // The next received frame; none in time: Error::timeout (0 ms polls once).
-///   static auto receive(hal::milliseconds) -> hal::result<hal::can_frame>;
+///   static auto init() -> async::sender auto; // bit timing, mode, filters
+///   // Completes when the frame is acknowledged; if stopped, the frame is aborted.
+///   static auto send(hal::can_frame) -> async::sender auto;
+///   // Completes with the next received frame.
+///   static auto receive() -> async::sender auto;
 /// };
 /// @endcode
 #include <hal/error.hpp>
-#include <hal/time.hpp>
 #include <hal/units.hpp>
 
 #include <array>
+#include <async/completion_tags.hpp>
+#include <async/concepts.hpp>
+
 #include <concepts>
 #include <cstdint>
 
@@ -55,10 +56,10 @@ struct can_config {
 /// `receive(timeout)`.
 /// @tparam T the controller type.
 template <typename T>
-concept can_bus = requires(T const &b, can_frame const &f, milliseconds t) {
-  { b.init() } -> std::same_as<result<>>;
-  { b.send(f, t) } -> std::same_as<result<>>;
-  { b.receive(t) } -> std::same_as<result<can_frame>>;
+concept can_bus = requires(T const &b, can_frame const &f) {
+  { b.init() } -> async::sender_of<async::set_value_t()>;
+  { b.send(f) } -> async::sender_of<async::set_value_t()>;
+  { b.receive() } -> async::sender_of<async::set_value_t(can_frame)>;
 };
 
 /// A CAN FD frame (FDCAN): up to 64 data bytes, the data phase optionally
@@ -86,10 +87,10 @@ struct canfd_config {
 /// A CAN FD controller: as can_bus with canfd_frame (stm32hal's FDCAN).
 /// @tparam T the controller type.
 template <typename T>
-concept canfd_bus = requires(T const &b, canfd_frame const &f, milliseconds t) {
-  { b.init() } -> std::same_as<result<>>;
-  { b.send(f, t) } -> std::same_as<result<>>;
-  { b.receive(t) } -> std::same_as<result<canfd_frame>>;
+concept canfd_bus = requires(T const &b, canfd_frame const &f) {
+  { b.init() } -> async::sender_of<async::set_value_t()>;
+  { b.send(f) } -> async::sender_of<async::set_value_t()>;
+  { b.receive() } -> async::sender_of<async::set_value_t(canfd_frame)>;
 };
 
 /// @}

@@ -10,13 +10,16 @@
 ///   static constexpr std::uint32_t size = 128 * 1024;  // bytes, from address 0
 ///   static constexpr std::uint32_t program_size = 2;   // F1 half-words
 ///   static auto block_at(std::uint32_t addr) -> hal::flash_block; // its erase block
-///   static auto erase(std::uint32_t addr, hal::milliseconds) -> hal::result<>;
-///   static auto program(std::uint32_t addr, std::span<std::byte const>,
-///                       hal::milliseconds) -> hal::result<>;
-///   static auto read(std::uint32_t addr, std::span<std::byte>, hal::milliseconds)
-///     -> hal::result<>;
+///   static auto erase(std::uint32_t addr) -> async::sender auto;
+///   static auto program(std::uint32_t addr, std::span<std::byte const>)
+///     -> async::sender auto;
+///   static auto read(std::uint32_t addr, std::span<std::byte>)
+///     -> async::sender auto;
 /// };
 /// @endcode
+///
+/// erase, program and read return senders that complete when the memory is ready
+/// again, or fail with an Error. Buffers must live until then.
 ///
 /// Addresses count from the start of the memory (the internal flash's 0 is
 /// its first byte, not 0x08000000). Erase blocks may differ in size (F4
@@ -29,6 +32,9 @@
 /// the platform documents which banks can run while another is written.
 #include <hal/error.hpp>
 #include <hal/time.hpp>
+
+#include <async/completion_tags.hpp>
+#include <async/concepts.hpp>
 
 #include <concepts>
 #include <cstddef>
@@ -55,13 +61,13 @@ struct flash_block {
 /// @tparam T the memory type.
 template <typename T>
 concept flash_memory = requires(T const &f, std::uint32_t addr, std::span<std::byte const> in,
-                                std::span<std::byte> out, milliseconds t) {
+                                std::span<std::byte> out) {
   { T::size } -> std::convertible_to<std::uint32_t>;
   { T::program_size } -> std::convertible_to<std::uint32_t>;
   { f.block_at(addr) } -> std::same_as<flash_block>;
-  { f.erase(addr, t) } -> std::same_as<result<>>;
-  { f.program(addr, in, t) } -> std::same_as<result<>>;
-  { f.read(addr, out, t) } -> std::same_as<result<>>;
+  { f.erase(addr) } -> async::sender_of<async::set_value_t()>;
+  { f.program(addr, in) } -> async::sender_of<async::set_value_t()>;
+  { f.read(addr, out) } -> async::sender_of<async::set_value_t()>;
 };
 
 /// Read-out protection. Level 2 (permanent: no debugger ever again) is left

@@ -7,11 +7,13 @@
 /// @code
 /// using strip = hal::device::ws2812<hal::spi_controller<mcu::spi1>>;   // devices
 /// std::array<hal::rgb888, 30> leds{};
-/// strip{}.write(leds, 10 * ms);
+/// strip{}.write(leds) | async::start_detached(); // leds must live until it completes
 /// @endcode
 #include <hal/display.hpp>
 #include <hal/error.hpp>
-#include <hal/time.hpp>
+
+#include <async/completion_tags.hpp>
+#include <async/concepts.hpp>
 
 #include <concepts>
 #include <span>
@@ -20,12 +22,12 @@ namespace erworks::hal {
 /// @addtogroup led
 /// @{
 
-/// A strip: `write(colours, t)`, first LED first; the strip latches at the
+/// A strip: `write(colours)`, first LED first; the strip latches at the
 /// end.
 /// @tparam T the strip type.
 template <typename T>
-concept led_strip = requires(T const &s, std::span<rgb888 const> leds, milliseconds t) {
-  { s.write(leds, t) } -> std::same_as<result<>>;
+concept led_strip = requires(T const &s, std::span<rgb888 const> leds) {
+  { s.write(leds) } -> async::sender_of<async::set_value_t()>;
 };
 
 /// @}

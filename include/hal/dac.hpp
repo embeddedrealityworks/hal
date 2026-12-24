@@ -11,10 +11,9 @@
 ///   static constexpr unsigned        channels   = 2;
 ///   static constexpr unsigned        bits       = 12;
 ///   static constexpr hal::millivolts full_scale = C.vref;
-///   auto write(unsigned channel, std::uint16_t code,
-///              hal::milliseconds timeout) const -> hal::result<>;
+///   auto write(unsigned channel, std::uint16_t code) const -> async::sender auto;
 /// };
-/// auto r = dac.write_millivolts(0, 1000 * mV, 2 * ms);
+/// dac.write_millivolts(0, 1000 * mV) | async::start_detached();
 /// @endcode
 ///
 /// full_scale is the voltage of code 2^bits, one past the top code.
@@ -30,10 +29,12 @@
 /// @endcode
 #include <hal/error.hpp>
 #include <hal/stream.hpp>
-#include <hal/time.hpp>
 #include <hal/units.hpp>
 
 #include <algorithm>
+#include <async/completion_tags.hpp>
+#include <async/concepts.hpp>
+
 #include <concepts>
 #include <cstdint>
 #include <type_traits>
@@ -42,13 +43,12 @@ namespace erworks::hal {
 /// @addtogroup dac
 /// @{
 
-/// A converter: `write(channel, code, timeout)` sets one output; `channels`,
+/// A converter: `write(channel, code)` sets one output; `channels`,
 /// `bits` and `full_scale` describe it.
 /// @tparam T the converter type.
 template <typename T>
-concept dac_device = requires(T const &d, unsigned channel, std::uint16_t code,
-                       milliseconds t) {
-  { d.write(channel, code, t) } -> std::same_as<result<>>;
+concept dac_device = requires(T const &d, unsigned channel, std::uint16_t code) {
+  { d.write(channel, code) } -> async::sender_of<async::set_value_t()>;
   { T::channels } -> std::convertible_to<unsigned>;
   { T::bits } -> std::convertible_to<unsigned>;
   { T::full_scale } -> std::convertible_to<millivolts>;
@@ -60,10 +60,9 @@ struct dac_base {
   /// @param self the platform object (deducing this).
   /// @param channel the output channel.
   /// @param v the voltage.
-  /// @param timeout for the write.
-  /// @return nothing, or the converter's Error.
+  /// @return a sender that completes when written, or fails with an Error.
   auto write_millivolts(this dac_device auto const &self, unsigned channel,
-                        millivolts v, milliseconds timeout) -> result<> {
+                        millivolts v) -> async::sender auto {
     using T = std::remove_cvref_t<decltype(self)>;
     constexpr std::uint64_t fs = T::full_scale.numerical_value_in(
       mp_units::si::milli<mp_units::si::volt>);
@@ -71,7 +70,7 @@ struct dac_base {
       v.numerical_value_in(mp_units::si::milli<mp_units::si::volt>);
     auto const code = std::min<std::uint64_t>(
       ((mv << T::bits) + fs / 2) / fs, (1ULL << T::bits) - 1);
-    return self.write(channel, static_cast<std::uint16_t>(code), timeout);
+    return self.write(channel, static_cast<std::uint16_t>(code));
   }
 };
 

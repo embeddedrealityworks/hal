@@ -121,6 +121,26 @@ auto op = port.write("hello") | async::then([] { /* sent */ }) |
           async::start_detached();
 ----
 
+[#design-time]
+=== Time
+
+Operations take no timeout argument. A device that never answers keeps its
+operation waiting, so the caller sets the limit:
+
+[source,cpp]
+----
+sensor.temperature() | hal::timeout_after(100 * ms) // Error::timeout
+----
+
+`hal::delay` and `hal::timeout_after` run on the platform's timers, which must be
+among the application's interrupts.
+
+Blocking code (a bootloader, a file system) calls `hal::wait(sender, timeout)`,
+which returns a `hal::result`. Never call it from an interrupt.
+
+Senders nest types, and compile time grows with the depth. A driver wraps its
+longer operations in `hal::sealed(sender)`, which hides the type from the caller.
+
 [#design-streams]
 === Operations that keep producing
 
@@ -197,8 +217,9 @@ The argument types given to `run_triggers` must match those of the
 [#design-polled]
 === Interfaces not converted yet
 
-GPIO, serial, I2C and SPI follow the rules above. The other headers (ADC, flash,
-block devices, USB and so on) predate them: concepts whose calls wait
+GPIO, the buses and everything a chip on a bus can be (sensors, displays, LEDs,
+flash, block devices, radios, CAN, DAC) follow the rules above. The other headers
+(ADC, USB, touch and so on) predate them: concepts whose calls wait
 for the hardware, most with a timeout, and return `hal::result<T>`.
 
 [#design-errors]

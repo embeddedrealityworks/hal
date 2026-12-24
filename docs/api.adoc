@@ -10,39 +10,41 @@ page each:
 - link:{api}/group__spi.html[SPI]: `spi`, `spi_driver`, `spi_config` and `with_chip_select`
 - link:{api}/group__error.html[Errors]: `Error` and `result`
 - link:{api}/group__units.html[Units]: `hertz`, `millivolts` and the unit symbols
+- link:{api}/group__sensor.html[Sensors]
+- link:{api}/group__flash.html[Flash]
+- link:{api}/group__block.html[Block devices]
+- link:{api}/group__display.html[Displays]
+- link:{api}/group__radio.html[Radio]
+- link:{api}/group__led.html[LEDs]
+- link:{api}/group__can.html[CAN]
+- link:{api}/group__dac.html[DAC]
+- link:{api}/group__time.html[Time]: `delay`, `timeout_after`, `tick_timer` and the clock concept
+- link:{api}/group__sender.html[Senders]: `sealed`, `with_cleanup`, `poll_until`, `repeat_while` and `result_of`, for writing drivers
+- link:{api}/group__wait.html[Wait]: `wait`, from a sender to a `result` in blocking code
 
 Interfaces still in the older form (<<design-polled>>), one page each:
 link:{api}/group__onewire.html[1-Wire],
 link:{api}/group__adc.html[ADC],
 link:{api}/group__analog.html[Analog],
 link:{api}/group__audio.html[Audio],
-link:{api}/group__block.html[Block devices],
 link:{api}/group__camera.html[Camera],
-link:{api}/group__can.html[CAN],
 link:{api}/group__cec.html[CEC],
 link:{api}/group__crc.html[CRC],
 link:{api}/group__crypto.html[Crypto],
-link:{api}/group__dac.html[DAC],
-link:{api}/group__display.html[Displays],
 link:{api}/group__ethernet.html[Ethernet],
 link:{api}/group__memory.html[External memory],
-link:{api}/group__flash.html[Flash],
 link:{api}/group__i3c.html[I3C],
-link:{api}/group__led.html[LEDs],
 link:{api}/group__log.html[Logging],
 link:{api}/group__math.html[Math],
 link:{api}/group__multicore.html[Multicore],
 link:{api}/group__exti.html[Pin interrupt, polled],
 link:{api}/group__power.html[Power],
 link:{api}/group__qspi.html[QSPI],
-link:{api}/group__radio.html[Radio],
 link:{api}/group__rng.html[RNG],
 link:{api}/group__rtc.html[RTC],
-link:{api}/group__sensor.html[Sensors],
 link:{api}/group__stream.html[Streams],
 link:{api}/group__swp.html[SWP],
 link:{api}/group__system.html[System],
-link:{api}/group__time.html[Time],
 link:{api}/group__timer.html[Timers],
 link:{api}/group__touch.html[Touch],
 link:{api}/group__usb.html[USB],

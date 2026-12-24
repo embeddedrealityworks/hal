@@ -9,18 +9,21 @@
 /// struct st7789 {                                // devices
 ///   using pixel = hal::rgb565;
 ///   static constexpr std::uint16_t width = 240, height = 320;
-///   static auto init(hal::milliseconds) -> hal::result<>;
-///   static auto fill(hal::rect, pixel, hal::milliseconds) -> hal::result<>;
-///   static auto blit(hal::rect, std::span<pixel const>, hal::milliseconds) -> hal::result<>;
-///   static auto flush(hal::milliseconds) -> hal::result<>;   // no-op: drawn at once
+///   static auto init() -> async::sender auto;
+///   static auto fill(hal::rect, pixel) -> async::sender auto;
+///   static auto blit(hal::rect, std::span<pixel const>) -> async::sender auto;
+///   static auto flush() -> async::sender auto;   // no-op: drawn at once
 /// };
 /// @endcode
 ///
 /// Panels with a RAM copy in the MCU (SSD1306, e-paper) draw into it and send
-/// it on flush(). Text, fonts and widgets are middleware, on top of fill and
+/// it on flush(). Pixels, text and buffers must live until the sender completes. Text, fonts and widgets are middleware, on top of fill and
 /// blit.
 #include <hal/error.hpp>
 #include <hal/time.hpp>
+
+#include <async/completion_tags.hpp>
+#include <async/concepts.hpp>
 
 #include <concepts>
 #include <cstdint>
@@ -87,13 +90,13 @@ struct mono {
 /// @tparam T the panel type.
 template <typename T>
 concept pixel_display = requires(T const &d, rect r, typename T::pixel p,
-                                 std::span<typename T::pixel const> px, milliseconds t) {
+                                 std::span<typename T::pixel const> px) {
   { T::width } -> std::convertible_to<std::uint16_t>;
   { T::height } -> std::convertible_to<std::uint16_t>;
-  { d.init(t) } -> std::same_as<result<>>;
-  { d.fill(r, p, t) } -> std::same_as<result<>>;
-  { d.blit(r, px, t) } -> std::same_as<result<>>;
-  { d.flush(t) } -> std::same_as<result<>>;
+  { d.init() } -> async::sender_of<async::set_value_t()>;
+  { d.fill(r, p) } -> async::sender_of<async::set_value_t()>;
+  { d.blit(r, px) } -> async::sender_of<async::set_value_t()>;
+  { d.flush() } -> async::sender_of<async::set_value_t()>;
 };
 
 /// A character display: static `columns`, `rows`, and `init`, `clear`,
@@ -101,13 +104,13 @@ concept pixel_display = requires(T const &d, rect r, typename T::pixel p,
 /// @tparam T the display type.
 template <typename T>
 concept text_display = requires(T const &d, std::uint8_t col, std::uint8_t row,
-                                std::string_view s, milliseconds t) {
+                                std::string_view s) {
   { T::columns } -> std::convertible_to<std::uint8_t>;
   { T::rows } -> std::convertible_to<std::uint8_t>;
-  { d.init(t) } -> std::same_as<result<>>;
-  { d.clear(t) } -> std::same_as<result<>>;
-  { d.cursor(col, row, t) } -> std::same_as<result<>>;
-  { d.write(s, t) } -> std::same_as<result<>>;
+  { d.init() } -> async::sender_of<async::set_value_t()>;
+  { d.clear() } -> async::sender_of<async::set_value_t()>;
+  { d.cursor(col, row) } -> async::sender_of<async::set_value_t()>;
+  { d.write(s) } -> async::sender_of<async::set_value_t()>;
 };
 
 /// Segment LCD glass (LCD controller): static `coms`, `segments`, and
@@ -157,12 +160,13 @@ concept blitter = requires(T const &b, surface<typename T::pixel> s, rect r,
   { b.blend(s, r, s, at, alpha, t) } -> std::same_as<result<>>;
 };
 
-/// A touch panel: `init`, `touch(t)`, the point touched or none.
+/// A touch panel: `init`, `touch()`, which completes with the point touched
+/// or none.
 /// @tparam T the panel type.
 template <typename T>
-concept touch_panel = requires(T const &p, milliseconds t) {
-  { p.init(t) } -> std::same_as<result<>>;
-  { p.touch(t) } -> std::same_as<result<std::optional<point>>>;
+concept touch_panel = requires(T const &p) {
+  { p.init() } -> async::sender_of<async::set_value_t()>;
+  { p.touch() } -> async::sender_of<async::set_value_t(std::optional<point>)>;
 };
 
 /// @}

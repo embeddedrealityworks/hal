@@ -28,6 +28,7 @@
 #include <hal/radio.hpp>
 #include <hal/rng.hpp>
 #include <hal/rtc.hpp>
+#include <hal/sender.hpp>
 #include <hal/sensor.hpp>
 #include <hal/serial.hpp>
 #include <hal/spi.hpp>
@@ -40,6 +41,7 @@
 #include <hal/units.hpp>
 #include <hal/usb.hpp>
 #include <hal/usb_pd.hpp>
+#include <hal/wait.hpp>
 #include <hal/watchdog.hpp>
 
 auto main() -> int { return 0; }

@@ -8,18 +8,23 @@
 ///
 /// @code
 /// struct bme280 {                                   // devices, on I2C or SPI
-///   static auto init(hal::milliseconds) -> hal::result<>;
-///   static auto temperature(hal::milliseconds) -> hal::result<hal::millicelsius>;
-///   static auto pressure(hal::milliseconds) -> hal::result<hal::pascals>;
-///   static auto humidity(hal::milliseconds) -> hal::result<hal::permille_rh>;
+///   static auto init() -> async::sender auto;
+///   static auto temperature() -> async::sender auto; // completes with millicelsius
+///   static auto pressure() -> async::sender auto;    // pascals
+///   static auto humidity() -> async::sender auto;    // permille_rh
 /// };
 /// @endcode
 ///
+/// Each function returns a sender that completes with the quantity or fails with an
+/// Error.
+///
 /// The MCU's own temperature sensor is a temperature_sensor too (adc.hpp).
 #include <hal/error.hpp>
-#include <hal/time.hpp>
 
 #include <mp-units/systems/si.h>
+
+#include <async/completion_tags.hpp>
+#include <async/concepts.hpp>
 
 #include <concepts>
 #include <cstdint>
@@ -62,53 +67,53 @@ struct vec3 {
   friend constexpr auto operator==(vec3 const &, vec3 const &) -> bool = default;
 };
 
-/// `temperature(t)`.
+/// `temperature()`.
 /// @tparam T the sensor type.
 template <typename T>
-concept temperature_sensor = requires(T const &s, milliseconds t) {
-  { s.temperature(t) } -> std::same_as<result<millicelsius>>;
+concept temperature_sensor = requires(T const &s) {
+  { s.temperature() } -> async::sender_of<async::set_value_t(millicelsius)>;
 };
 
-/// `pressure(t)`.
+/// `pressure()`.
 /// @tparam T the sensor type.
 template <typename T>
-concept pressure_sensor = requires(T const &s, milliseconds t) {
-  { s.pressure(t) } -> std::same_as<result<pascals>>;
+concept pressure_sensor = requires(T const &s) {
+  { s.pressure() } -> async::sender_of<async::set_value_t(pascals)>;
 };
 
-/// `humidity(t)`, relative.
+/// `humidity()`, relative.
 /// @tparam T the sensor type.
 template <typename T>
-concept humidity_sensor = requires(T const &s, milliseconds t) {
-  { s.humidity(t) } -> std::same_as<result<permille_rh>>;
+concept humidity_sensor = requires(T const &s) {
+  { s.humidity() } -> async::sender_of<async::set_value_t(permille_rh)>;
 };
 
-/// `acceleration(t)`, three axes, gravity included.
+/// `acceleration()`, three axes, gravity included.
 /// @tparam T the sensor type.
 template <typename T>
-concept accelerometer = requires(T const &s, milliseconds t) {
-  { s.acceleration(t) } -> std::same_as<result<vec3<mm_per_s2>>>;
+concept accelerometer = requires(T const &s) {
+  { s.acceleration() } -> async::sender_of<async::set_value_t(vec3<mm_per_s2>)>;
 };
 
-/// `angular_rate(t)`, three axes.
+/// `angular_rate()`, three axes.
 /// @tparam T the sensor type.
 template <typename T>
-concept gyroscope = requires(T const &s, milliseconds t) {
-  { s.angular_rate(t) } -> std::same_as<result<vec3<mdeg_per_s>>>;
+concept gyroscope = requires(T const &s) {
+  { s.angular_rate() } -> async::sender_of<async::set_value_t(vec3<mdeg_per_s>)>;
 };
 
-/// `magnetic_field(t)`, three axes.
+/// `magnetic_field()`, three axes.
 /// @tparam T the sensor type.
 template <typename T>
-concept magnetometer = requires(T const &s, milliseconds t) {
-  { s.magnetic_field(t) } -> std::same_as<result<vec3<nanotesla>>>;
+concept magnetometer = requires(T const &s) {
+  { s.magnetic_field() } -> async::sender_of<async::set_value_t(vec3<nanotesla>)>;
 };
 
-/// `illuminance(t)`.
+/// `illuminance()`.
 /// @tparam T the sensor type.
 template <typename T>
-concept light_sensor = requires(T const &s, milliseconds t) {
-  { s.illuminance(t) } -> std::same_as<result<lux>>;
+concept light_sensor = requires(T const &s) {
+  { s.illuminance() } -> async::sender_of<async::set_value_t(lux)>;
 };
 
 /// @}

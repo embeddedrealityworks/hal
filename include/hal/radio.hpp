@@ -6,13 +6,14 @@
 ///
 /// @code
 /// using radio = hal::device::sx1276<hal::spi_controller<mcu::spi1>, cs, reset, dio0>; // devices
-/// radio{}.init({.frequency = 868'100'000 * Hz}, 100 * ms);
-/// radio{}.send(packet, 1000 * ms);
-/// auto n = radio{}.receive(buf, 5000 * ms);           // bytes, or Error::timeout
+/// radio{}.init({.frequency = 868'100'000 * Hz}) | async::seq(radio{}.send(packet));
+/// radio{}.receive(buffer) | hal::timeout_after(5000 * ms); // completes with the length
 /// @endcode
 #include <hal/error.hpp>
-#include <hal/time.hpp>
 #include <hal/units.hpp>
+
+#include <async/completion_tags.hpp>
+#include <async/concepts.hpp>
 
 #include <concepts>
 #include <cstddef>
@@ -31,16 +32,16 @@ struct radio_config {
   std::int8_t  power_dbm = 0;                                    ///< Transmit power.
 };
 
-/// A radio: `init(config, t)`, `send(packet, t)`, `receive(buffer, t)` (the
-/// packet's length; Error::crc for a corrupt one), `rssi()` of the last
+/// A radio: `init(config)`, `send(packet)`, `receive(buffer)` (waits for a packet
+/// and completes with its length; Error::crc for a corrupt one), `rssi()` of the last
 /// packet in dBm.
 /// @tparam T the radio type.
 template <typename T>
 concept packet_radio = requires(T const &r, radio_config const &c, std::span<std::byte const> tx,
-                                std::span<std::byte> rx, milliseconds t) {
-  { r.init(c, t) } -> std::same_as<result<>>;
-  { r.send(tx, t) } -> std::same_as<result<>>;
-  { r.receive(rx, t) } -> std::same_as<result<std::size_t>>;
+                                std::span<std::byte> rx) {
+  { r.init(c) } -> async::sender_of<async::set_value_t()>;
+  { r.send(tx) } -> async::sender_of<async::set_value_t()>;
+  { r.receive(rx) } -> async::sender_of<async::set_value_t(std::size_t)>;
   { r.rssi() } -> std::same_as<std::int16_t>;
 };
 

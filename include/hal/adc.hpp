@@ -29,8 +29,8 @@
 ///   static void start(); static void stop(); static auto running() -> bool;
 /// };
 /// struct internal {                                // stm32hal: TS, VREFINT
-///   static auto temperature(hal::milliseconds) -> hal::result<hal::millicelsius>;
-///   static auto supply(hal::milliseconds) -> hal::result<hal::millivolts>;
+///   static auto temperature() -> async::sender auto; // completes with millicelsius
+///   static auto supply() -> async::sender auto;      // millivolts
 /// };
 /// @endcode
 #include <hal/error.hpp>
@@ -40,6 +40,9 @@
 #include <hal/units.hpp>
 
 #include <array>
+#include <async/completion_tags.hpp>
+#include <async/concepts.hpp>
+
 #include <concepts>
 #include <cstdint>
 #include <type_traits>
@@ -111,12 +114,12 @@ concept adc_stream = stream<T> && requires {
   { T::settings } -> std::convertible_to<adc_scan_config>;
 };
 
-/// The chip's own sensors: a temperature_sensor with `supply(t)`, VDDA
+/// The chip's own sensors: a temperature_sensor with `supply()`, VDDA
 /// measured against VREFINT.
 /// @tparam T the type.
 template <typename T>
-concept adc_internal = temperature_sensor<T> && requires(T const &a, milliseconds t) {
-  { a.supply(t) } -> std::same_as<result<millivolts>>;
+concept adc_internal = temperature_sensor<T> && requires(T const &a) {
+  { a.supply() } -> async::sender_of<async::set_value_t(millivolts)>;
 };
 
 /// @}

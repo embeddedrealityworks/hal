@@ -7,18 +7,21 @@
 ///
 /// @code
 /// struct sd_card {                                                // stm32hal
-///   static auto init(hal::milliseconds) -> hal::result<>;         // card identified
+///   static auto init() -> async::sender auto;          // card identified
 ///   static auto block_count() -> std::uint32_t;                   // 0 before init
-///   static auto read(std::uint32_t lba, std::span<std::byte> blocks,
-///                    hal::milliseconds) -> hal::result<>;
-///   static auto write(std::uint32_t lba, std::span<std::byte const> blocks,
-///                     hal::milliseconds) -> hal::result<>;
+///   static auto read(std::uint32_t lba, std::span<std::byte> blocks)
+///     -> async::sender auto;
+///   static auto write(std::uint32_t lba, std::span<std::byte const> blocks)
+///     -> async::sender auto;
 /// };
 /// @endcode
 ///
-/// Spans are whole blocks (a multiple of block_size).
+/// Spans are whole blocks (a multiple of block_size) and must live until the
+/// sender completes.
 #include <hal/error.hpp>
-#include <hal/time.hpp>
+
+#include <async/completion_tags.hpp>
+#include <async/concepts.hpp>
 
 #include <concepts>
 #include <cstddef>
@@ -32,17 +35,17 @@ namespace erworks::hal {
 /// Bytes per block.
 inline constexpr std::size_t block_size = 512;
 
-/// A block device: `init(t)`, `block_count()`, `read(lba, blocks, t)` and
-/// `write(lba, blocks, t)`; spans are whole blocks.
+/// A block device: `init()`, `block_count()`, `read(lba, blocks)` and
+/// `write(lba, blocks)`; spans are whole blocks.
 /// @tparam T the device type.
 template <typename T>
 concept block_device = requires(T const &d, std::uint32_t lba,
                                 std::span<std::byte> rx,
-                                std::span<std::byte const> tx, milliseconds t) {
-  { d.init(t) } -> std::same_as<result<>>;
+                                std::span<std::byte const> tx) {
+  { d.init() } -> async::sender_of<async::set_value_t()>;
   { d.block_count() } -> std::same_as<std::uint32_t>;
-  { d.read(lba, rx, t) } -> std::same_as<result<>>;
-  { d.write(lba, tx, t) } -> std::same_as<result<>>;
+  { d.read(lba, rx) } -> async::sender_of<async::set_value_t()>;
+  { d.write(lba, tx) } -> async::sender_of<async::set_value_t()>;
 };
 
 /// @}
