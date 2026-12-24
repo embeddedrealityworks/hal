@@ -16,6 +16,9 @@ enum class Error : std::uint8_t {
   bus,         ///< Misplaced start or stop, framing, parity or noise.
   overrun,     ///< Data arrived before earlier data was read.
   arbitration, ///< Lost the bus to another controller.
+  denied,      ///< Refused: write-protected, locked, or a busy resource.
+  crc,         ///< A checksum or CRC did not match.
+  absent,      ///< Nothing there: no presence pulse, no card, no link.
 };
 
 /// A value, or nothing for `result<>`, or an Error.
