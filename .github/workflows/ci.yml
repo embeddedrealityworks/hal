@@ -59,6 +59,65 @@ jobs:
       - name: Test
         run: meson test -C build --print-errorlogs
 
+  # Every header and a log line, compiled for the smallest core we use.
+  arm:
+    name: Arm (ATfE ${{ matrix.atfe }})
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - atfe: 21.1.1
+            sha256: fd7fcc2eb4c88c53b71c45f9c6aa83317d45da5c1b51b0720c66f1ac70151e6e
+          - atfe: 22.1.0
+            sha256: e2e9e637bba097ba6e4bae6982883fe705ffd7e8c3a7dc876964835ef1c7a724
+          - atfe: 23.1.0
+            sha256: a7be511613af15151c93961ad39c8cf9ae6889a453c8b547f42f4051a416dc8e
+    env:
+      ATFE: ${{ matrix.atfe }}
+      ATFE_SHA256: ${{ matrix.sha256 }}
+      # The atfe-wide release: libc++ with wide characters for every ATfE version.
+      ATFE_WIDE: "202612253"
+      CC_FOR_BUILD: clang
+      CXX_FOR_BUILD: clang++
+    steps:
+      - *checkout
+      - *meson
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/atfe.tar.xz
+          key: atfe-${{ env.ATFE_SHA256 }}
+
+      - name: Install Arm Toolchain for Embedded
+        run: |
+          [ -f ~/atfe.tar.xz ] || curl -fsSL --retry 3 -o ~/atfe.tar.xz \
+            "https://github.com/arm/arm-toolchain/releases/download/release-$ATFE-ATfE/ATfE-$ATFE-Linux-x86_64.tar.xz"
+          echo "$ATFE_SHA256  $HOME/atfe.tar.xz" | sha256sum -c
+          sudo mkdir -p /opt/toolchain/llvm
+          sudo tar -xf ~/atfe.tar.xz -C /opt/toolchain/llvm --strip-components=1
+          # libc++ with wide characters, from our atfe-wide.
+          overlay=ATfE-$ATFE-libcxx-wide-overlay.tar.xz
+          for f in "$overlay" "$overlay.sha256"; do
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/$f" \
+              "https://github.com/embeddedrealityworks/atfe-wide/releases/download/$ATFE_WIDE/$f"
+          done
+          (cd "$RUNNER_TEMP" && sha256sum -c "$overlay.sha256")
+          sudo tar -xf "$RUNNER_TEMP/$overlay" -C /opt/toolchain/llvm
+          /opt/toolchain/llvm/bin/clang --version
+
+      - name: Configure
+        run: |
+          printf '%s\n' '[constants]' "toolchain = '/opt/toolchain/llvm'" \
+            "cpu_args = ['-mcpu=cortex-m0plus']" '[built-in options]' \
+            'c_args = common_args + cpu_args' 'cpp_args = common_args + cpu_args' \
+            > "$RUNNER_TEMP/cpu.ini"
+          meson setup build -Ddocs=false \
+            --cross-file cross/toolchain-embedded-docker.ini \
+            --cross-file "$RUNNER_TEMP/cpu.ini"
+      - name: Build
+        run: meson compile -C build embedded
+
   docs:
     runs-on: ubuntu-26.04
     env:

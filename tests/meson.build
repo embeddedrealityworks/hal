@@ -13,3 +13,15 @@ foreach name : ['gpio', 'headers', 'i2c', 'log', 'sender', 'serial', 'spi', 'tim
         ),
     )
 endforeach
+
+# In a cross build, also compile every header and a log line for the target.
+if meson.is_cross_build()
+    static_library(
+        'embedded',
+        'embedded.cpp',
+        cpp_args: '-Wno-unused-template',
+        dependencies: hal_dep,
+        # LTO would put off generating code until a link that never happens.
+        override_options: ['b_lto=false'],
+    )
+endif
