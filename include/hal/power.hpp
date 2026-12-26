@@ -14,7 +14,7 @@
 ///   static auto              woke_from_standby() -> bool;
 /// };
 ///
-/// struct backup_sram {    // BKPSRAM (F4, F7, H7)
+/// struct backup_sram {    // BKPSRAM (F2, F4, F7, H5, H7, U5)
 ///   static void enable(); // kept on VBAT
 ///   static auto data() -> std::span<std::byte>;
 /// };
