@@ -83,8 +83,10 @@ enum class readout_protection : std::uint8_t {
           ///< flash.
 };
 
-/// Option bytes: `protection()`, `protect(level)` (applied at the next
-/// reset), `boot_from_flash()` and `set_boot_from_flash(bool)`.
+/// Option bytes: `protection()`, `protect(level, timeout)` (applied at the
+/// next reset), and whether they make the chip boot from its flash whatever its
+/// boot pin says: `boot_from_flash()` and `set_boot_from_flash(bool, timeout)`,
+/// which gives Error::absent for true on a chip where the pin always decides.
 /// @tparam T the option byte type.
 template <typename T>
 concept option_bytes =
