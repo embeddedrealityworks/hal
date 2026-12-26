@@ -105,10 +105,14 @@ enum class usb_speed : std::uint8_t {
 /// A USB host controller, one root port (OTG FS/HS in host mode, MAX3421E):
 /// - `init()`, `connected()`: a device on the port.
 /// - `reset_port(t)`: bus reset, gives the device's speed.
+/// - `open(ep, max_packet)`: an endpoint's packet size, from its descriptor,
+///   and DATA0 again; after SET_CONFIGURATION and after clearing a halt. EP0
+///   has 8 bytes from reset_port() on, open(0, n) when the device says more.
 /// - `control(addr, setup, data, t)`: a control transfer, data stage in
 ///   the direction setup[0] bit 7 says; bytes moved.
 /// - `transfer(addr, ep, type, data, t)`: bulk/interrupt/iso, direction from
 ///   ep's bit 7; bytes moved; Error::nack while the device NAKs past t.
+/// Both: Error::denied when the device stalls.
 /// shortcut: one device, no hub; hubs need split routing per port.
 /// @tparam T the controller type.
 template <typename T>
@@ -120,6 +124,7 @@ concept usb_host_controller = requires(T                               &h,
   { h.init() } -> std::same_as<void>;
   { h.connected() } -> std::same_as<bool>;
   { h.reset_port(t) } -> std::same_as<result<usb_speed>>;
+  { h.open(a, std::uint16_t{}) } -> std::same_as<void>;
   { h.control(a, s, d, t) } -> std::same_as<result<std::size_t>>;
   {
     h.transfer(a, a, usb_ep_type::bulk, d, t)
