@@ -67,6 +67,8 @@ if asciidoctor.found()
             'status.adoc',
             'style.adoc',
             'toolchains.adoc',
+            'usage.adoc',
+            '../tests/usage_test.cpp',
         ),
         output: 'manual',
     )

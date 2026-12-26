@@ -7,6 +7,8 @@
 // Keep the blank lines: without them a list at the end of a file swallows the next heading.
 include::intro.adoc[]
 
+include::usage.adoc[]
+
 include::design.adoc[]
 
 include::style.adoc[]

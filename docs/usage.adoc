@@ -1,0 +1,137 @@
+[#usage]
+== Using the interfaces
+
+This chapter shows how an application uses the interfaces. How a platform
+implements them is in <<design>>. The examples are compiled and tested in
+`tests/usage_test.cpp`.
+
+[#usage-board]
+=== The board
+
+The board is the only code that names the platform. It picks the drivers and
+lists them as cib components, together with their interrupts. With stm32hal:
+
+[source,cpp]
+----
+using port_t   = hal::usart<mcu::usart2>;
+using button_t = hal::pin_irq<hal::pin<mcu::gpioc, 13>{}, hal::Edge::falling>;
+
+struct project {
+  constexpr static auto config = cib::components<
+    hal::system, hal::clock, port_t, button_t,
+    hal::interrupts<hal::clock::irq, hal::clock::timer_irq, // for hal::delay
+                    port_t::irq, button_t::irq>,
+    app>;
+};
+
+auto main() -> int {
+  cib::top<project>{}.main();
+}
+----
+
+Every driver that uses an interrupt is listed twice: as a component, and with
+its `irq` in `hal::interrupts`.
+
+WARNING: Nothing reports a missing `irq`. The operation starts, but it never
+completes, and `hal::delay` and `hal::timeout_after` never end either if the
+clock's two are missing.
+
+`hal::interrupts` only turns the interrupts on. The application still sets up
+the drivers and the alternate functions of their pins, in `cib::RuntimeInit`:
+`port_t::init()`, `button_t::enable()`.
+
+[#usage-start]
+=== Start an operation
+
+A call such as `write` returns a sender: a description of the work. Say what
+happens afterwards, then start it:
+
+[source,cpp]
+----
+include::../tests/usage_test.cpp[tag=start]
+----
+
+- `then` runs when the write has finished, in the interrupt that finished it.
+- `let_error` handles the `hal::Error`. Without it a failure goes unnoticed:
+  `start_detached` drops errors silently.
+- `start_detached` returns at once. Its result is false if the operation could
+  not be started, because one from the same place in the code is still running.
+- The bytes must stay alive until the write is over. Text in quotes does; a
+  local array does not, so make it `static`.
+- A port or a bus does one operation at a time. Start the next one from the end
+  of the last, for example with `async::seq`.
+
+[#usage-sequence]
+=== Delays, sequences and timeouts
+
+[source,cpp]
+----
+include::../tests/usage_test.cpp[tag=sequence]
+----
+
+No operation has a time limit of its own. Add `hal::timeout_after` wherever the
+other side may not answer: it stops the operation, and the driver then leaves
+the buffers alone.
+
+[#usage-events]
+=== React to events
+
+Received bytes and pin edges can come at any time, so they are cib services that
+the application extends:
+
+[source,cpp]
+----
+include::../tests/usage_test.cpp[tag=events]
+----
+
+The bytes are valid only during the call. Copy what you keep.
+
+[#usage-interrupts]
+=== What runs where
+
+[cols="2,3",options="header"]
+|===
+| Code | Runs in
+
+| `cib::RuntimeInit`, `cib::MainLoop`
+| The main program. Any interrupt can come in between.
+
+| `then` and `let_error` after a transfer, `serial_received`, `gpio_changed`
+| The driver's interrupt.
+
+| `then` after `hal::delay`, the error of `hal::timeout_after`
+| The timer interrupt. On stm32hal it has the lowest priority, so the other
+  interrupts go on meanwhile.
+|===
+
+In an interrupt:
+
+- Be short. Bytes that arrive meanwhile are lost once the hardware's buffer, often
+  one byte, is full. Leave long work to the main loop: set a flag.
+- Never call `hal::wait`, or loop until something happens.
+- Starting another operation is fine.
+
+Data that an interrupt and the main loop both use needs care. One interrupt can
+also interrupt another that has a lower priority. Read and change such data in a
+critical section, which holds all interrupts off, and keep it to a few lines:
+
+[source,cpp]
+----
+include::../tests/usage_test.cpp[tag=share]
+----
+
+The compiler may also keep a plain variable in a register, so that a loop waiting
+for `pressed` never sees it change. A critical section prevents that too.
+
+[#usage-wait]
+=== Blocking code
+
+A bootloader or a file system can wait for the result instead:
+
+[source,cpp]
+----
+hal::result<> done = hal::wait(flash.erase(address), 1000 * ms);
+----
+
+`hal::wait` needs the interrupts running, so call it only from the main program
+and never inside a critical section.
