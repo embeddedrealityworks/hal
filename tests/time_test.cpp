@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <limits>
 #include <optional>
+#include <utility>
 
 using boost::ut::expect;
 using boost::ut::operator""_test;
@@ -90,4 +91,32 @@ auto main() -> int {
     pass(5 * ms);
     expect(done and async::timer_mgr::is_idle());
   };
+
+  "a task cancelled as its tick begins does not take the next one along"_test =
+    [] {
+      struct cancelling_manager {
+        test_timer::task_t *victim;
+
+        auto service_task() -> void {
+          if (auto *const t = std::exchange(victim, nullptr); t != nullptr) {
+            async::injected_timer_manager<>.cancel(
+              *t); // an interrupt, just now
+          }
+          async::injected_timer_manager<>.service_task();
+        }
+      };
+
+      bool early = false;
+      auto first = async::injected_timer_manager<>.create_task([] {});
+      auto later = async::injected_timer_manager<>.create_task([&] {
+        early = true;
+      });
+      async::injected_timer_manager<>.run_after(first, 1 * ms);
+      async::injected_timer_manager<>.run_after(later, 100 * ms);
+      test_clock::time += 1 * ms;
+      cancelling_manager manager{&first};
+      test_timer::tick(manager);
+      expect(not early);
+      async::injected_timer_manager<>.cancel(later);
+    };
 }

@@ -1,6 +1,6 @@
 ut_dep = subproject('ut').get_variable('boostut_dep')
 
-foreach name : ['gpio', 'headers', 'i2c', 'log', 'sender', 'serial', 'spi', 'time']
+foreach name : ['gpio', 'headers', 'i2c', 'log', 'sender', 'serial', 'spi', 'time', 'usage']
     test(
         name,
         executable(
