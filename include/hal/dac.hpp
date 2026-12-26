@@ -23,7 +23,7 @@
 /// Waveforms are a stream (stream.hpp), one frame per sample, paced by a
 /// timer:
 /// @code
-/// template <auto G, hal::dac_wave_config C, typename Handler>
+/// template <auto G, hal::dac_wave_config C, typename Handler, typename Dma>
 /// // stm32hal: DAC + timer + DMA
 /// struct dac_wave {
 ///   using frame_type = hal::frame<std::uint16_t, C.channels>;
@@ -83,8 +83,9 @@ struct dac_base {
 
 /// Waveform settings.
 struct dac_wave_config {
-  std::uint8_t channels = 1;                           ///< 1 or 2.
-  hertz        rate     = 48000 * mp_units::si::hertz; ///< Samples per second.
+  std::uint8_t  channels = 1;                           ///< 1 or 2.
+  hertz         rate     = 48000 * mp_units::si::hertz; ///< Samples per second.
+  std::uint16_t frames   = 64; ///< Samples per half buffer (per Handler call).
 };
 
 /// A waveform output: a stream with a static `settings` (`config` is its cib
