@@ -5,7 +5,7 @@
 ///
 /// @code
 /// template <auto G, hal::audio_config C, typename Handler, typename Dma>
-/// // stm32hal: SPI-I2S (F2, F4, F7), SAI
+/// // stm32hal: SPI-I2S, SAI
 /// struct audio_out {
 ///   static constexpr hal::audio_config settings = C;
 ///   using frame_type                            = hal::audio_frame<C>;
@@ -16,8 +16,8 @@
 /// };
 ///
 /// // audio_in<G, C, Handler, Dma>: the same with Handler::consume
-/// // (stm32hal: SPDIFRX; a PDM microphone on DFSDM, MDF, ADF; later I2S/SAI
-/// // in).
+/// // (stm32hal: SPI-I2S, SPDIFRX; a PDM microphone on DFSDM, MDF, ADF; later
+/// // SAI in).
 ///
 /// struct wm8731 { // devices: control over I2C
 ///   static auto init(hal::milliseconds) -> hal::result<>;
@@ -29,8 +29,8 @@
 /// @endcode
 ///
 /// The rate is checked at compile time against the audio clock (PLLI2S,
-/// PLLSAI) the cross file sets; a rate it can't make within 0.1% is an error.
-/// Codecs without a control port (PCM5102A, CS4344) need only pins.
+/// PLLSAI, SYSCLK...) the cross file sets; a rate it can't make within 0.1% is
+/// an error. Codecs without a control port (PCM5102A, CS4344) need only pins.
 #include <hal/error.hpp>
 #include <hal/stream.hpp>
 #include <hal/time.hpp>
