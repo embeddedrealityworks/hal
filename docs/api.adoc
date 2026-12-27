@@ -17,6 +17,7 @@ page each:
 - link:{api}/group__radio.html[Radio]
 - link:{api}/group__led.html[LEDs]
 - link:{api}/group__can.html[CAN]
+- link:{api}/group__lin.html[LIN]
 - link:{api}/group__dac.html[DAC]
 - link:{api}/group__time.html[Time]: `delay`, `timeout_after`, `tick_timer` and the clock concept
 - link:{api}/group__sender.html[Senders]: `sealed`, `with_cleanup`, `poll_until`, `repeat_while` and `result_of`, for writing drivers

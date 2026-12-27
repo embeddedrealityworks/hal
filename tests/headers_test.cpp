@@ -19,6 +19,7 @@
 #include <hal/i2c.hpp>
 #include <hal/i3c.hpp>
 #include <hal/led.hpp>
+#include <hal/lin.hpp>
 #include <hal/log.hpp>
 #include <hal/math.hpp>
 #include <hal/memory.hpp>
