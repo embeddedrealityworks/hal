@@ -45,6 +45,8 @@
 #include <hal/time.hpp>
 #include <hal/units.hpp>
 
+#include <nexus/callback.hpp>
+
 #include <array>
 #include <async/completion_tags.hpp>
 #include <async/concepts.hpp>
@@ -116,6 +118,8 @@ struct adc_scan_config {
   std::array<std::uint8_t, 16>
                 order{};    ///< The channel numbers, first `channels` used.
   std::uint16_t frames = 1; ///< Scans per half buffer (per Handler call).
+  std::uint32_t sample_ns =
+    0; ///< Sample each channel at least this long; 0: as long as it can.
 };
 
 /// A continuous scan: a stream with a static `settings`, `channels` per frame.
@@ -124,6 +128,19 @@ template <typename T>
 concept adc_stream = stream<T> && requires {
   { T::settings } -> std::convertible_to<adc_scan_config>;
 };
+
+/// Watchdog limits: codes under low or over high are out of range.
+struct adc_watchdog_config {
+  std::uint16_t low     = 0;      ///< The lowest good code.
+  std::uint16_t high    = 0xFFFF; ///< The highest good code.
+  std::int8_t   channel = -1;     ///< The one watched; -1: every one.
+};
+
+/// The service an ADC's watchdog calls, in interrupt context, for every
+/// conversion out of range.
+/// @tparam Watchdog the platform's watchdog type.
+template <typename Watchdog>
+struct adc_out_of_range : callback::service<> {};
 
 /// The chip's own sensors: a temperature_sensor with `supply()`, VDDA
 /// measured against VREFINT.
