@@ -16,8 +16,7 @@
 /// };
 ///
 /// // audio_in<G, C, Handler, Dma>: the same with Handler::consume
-/// // (stm32hal: SPI-I2S, SPDIFRX; a PDM microphone on DFSDM, MDF, ADF; later
-/// // SAI in).
+/// // (stm32hal: SPI-I2S, SAI, SPDIFRX; a PDM microphone on DFSDM, MDF, ADF).
 ///
 /// struct wm8731 { // devices: control over I2C
 ///   static auto init(hal::milliseconds) -> hal::result<>;
@@ -58,6 +57,7 @@ enum class audio_format : std::uint8_t {
 enum class audio_role : std::uint8_t {
   controller, ///< The MCU drives BCLK and WS (and MCLK if enabled).
   target,     ///< The codec drives them.
+  linked,     ///< The same peripheral's other direction has them (SAI).
 };
 
 /// Port settings.
