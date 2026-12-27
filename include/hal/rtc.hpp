@@ -17,9 +17,19 @@
 /// };
 /// @endcode
 ///
-/// The F1 RTC is a seconds counter: its platform converts to date_time.
+/// The F1 RTC is a seconds counter: its platform converts to date_time. RTCs
+/// with a wakeup timer are a `wakeup_timer` too:
+///
+/// @code
+///   // every period, also in stop and standby; 0 ms: off
+///   static auto wakeup(hal::milliseconds period, hal::milliseconds)
+///     -> hal::result<>;
+///   static auto wakeup_fired() -> bool;
+/// @endcode
 #include <hal/error.hpp>
 #include <hal/time.hpp>
+
+#include <nexus/callback.hpp>
 
 #include <concepts>
 #include <cstdint>
@@ -55,6 +65,20 @@ concept real_time_clock = requires(
   { r.backup(i) } -> std::same_as<std::uint32_t>;
   { r.backup(i, v) } -> std::same_as<void>;
 };
+
+/// A timer that runs on through stop and standby and wakes them:
+/// `wakeup(period, t)`, 0 ms for off, and `wakeup_fired()`.
+/// @tparam T the clock type.
+template <typename T>
+concept wakeup_timer = requires(T const &r, milliseconds t) {
+  { r.wakeup(t, t) } -> std::same_as<result<>>;
+  { r.wakeup_fired() } -> std::same_as<bool>;
+};
+
+/// The service the wakeup timer's interrupt calls, each period.
+/// @tparam Rtc the platform's clock type.
+template <typename Rtc>
+struct rtc_wakeup : callback::service<> {};
 
 /// @}
 } // namespace erworks::hal

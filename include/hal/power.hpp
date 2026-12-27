@@ -27,10 +27,17 @@
 ///   static auto               read(unsigned i) -> std::uint32_t;
 ///   static void               write(unsigned i, std::uint32_t v);
 /// };
+///
+/// struct pvd { // watches the supply voltage
+///   static void enable();
+///   static auto low() -> bool;
+/// };
 /// @endcode
 ///
 /// The RTC's own backup registers (F1-F4) are in rtc.hpp, the reset cause in
 /// the platform's reset_cause().
+#include <nexus/callback.hpp>
+
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -73,6 +80,20 @@ concept power_control = requires(T const &p, wake_source w) {
   { p.standby(w) } -> std::same_as<void>;
   { p.woke_from_standby() } -> std::same_as<bool>;
 };
+
+/// A watch on the supply voltage: `enable()`, `disable()`, and `low()` while
+/// it is under the level the platform type sets.
+/// @tparam T the monitor type.
+template <typename T>
+concept supply_monitor = requires(T const &m) {
+  { m.enable() } -> std::same_as<void>;
+  { m.disable() } -> std::same_as<void>;
+  { m.low() } -> std::same_as<bool>;
+};
+
+/// The service a supply monitor calls, in interrupt context, when the supply
+/// falls under its level.
+struct supply_low : callback::service<> {};
 
 /// RAM kept on VBAT: `enable()`, then `data()`.
 /// @tparam T the memory type.
