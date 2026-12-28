@@ -67,7 +67,7 @@ struct usb_event {
   std::uint8_t ep = 0; ///< Endpoint address, for out and in.
 };
 
-/// A full-speed USB device controller, polled.
+/// A USB device controller, polled; full speed, or see usb_high_speed.
 /// - `init()` clocks and powers the peripheral; `connect(on)` the D+ pull-up.
 /// - `set_address(a)` right away: call it after SET_ADDRESS's status stage.
 /// - `open(ep, type, max_packet)` an endpoint; EP0 is opened on reset.
@@ -100,6 +100,15 @@ enum class usb_speed : std::uint8_t {
   low,  ///< 1.5 Mbit/s.
   full, ///< 12 Mbit/s.
   high, ///< 480 Mbit/s.
+};
+
+/// A usb_controller that can also run at 480 Mbit/s: `speed()` is what the host
+/// settled on, high or full, once it has reset the bus. Bulk endpoints have 512
+/// bytes then, else 64.
+/// @tparam T the controller type.
+template <typename T>
+concept usb_high_speed = usb_controller<T> and requires(T const &u) {
+  { u.speed() } -> std::same_as<usb_speed>;
 };
 
 /// A USB host controller, one root port (OTG FS/HS in host mode, MAX3421E):
