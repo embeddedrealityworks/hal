@@ -95,6 +95,22 @@ concept supply_monitor = requires(T const &m) {
 /// falls under its level.
 struct supply_low : callback::service<> {};
 
+/// A pin that shows a device was opened: `enable()`, `disable()`, and `take()`,
+/// whether it was since the last call, also while off. Unless the platform type
+/// keeps them, that erased the backup registers.
+/// @tparam T the pin's type.
+template <typename T>
+concept tamper_input = requires(T const &p) {
+  { p.enable() } -> std::same_as<void>;
+  { p.disable() } -> std::same_as<void>;
+  { p.take() } -> std::same_as<bool>;
+};
+
+/// The service a tamper pin's interrupt calls.
+/// @tparam N the pin's number, from 1.
+template <unsigned N>
+struct tamper_detected : callback::service<> {};
+
 /// RAM kept on VBAT: `enable()`, then `data()`.
 /// @tparam T the memory type.
 template <typename T>
