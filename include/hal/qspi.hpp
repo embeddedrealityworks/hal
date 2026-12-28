@@ -25,6 +25,9 @@
 #include <hal/time.hpp>
 #include <hal/units.hpp>
 
+#include <async/completion_tags.hpp>
+#include <async/concepts.hpp>
+
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -71,6 +74,19 @@ concept qspi_bus = requires(T const                      &q,
   { q.map(c) } -> std::same_as<result<>>;
   { q.base() } -> std::same_as<std::byte const *>;
 };
+
+/// A qspi_bus whose DMA moves the data: `read(cmd, rx)` and `write(cmd, tx)`
+/// are senders; the spans must live until they complete.
+/// @tparam T the controller type.
+template <typename T>
+concept qspi_stream_bus =
+  qspi_bus<T> and requires(T const                      &q,
+                           qspi_command const           &c,
+                           std::span<std::uint8_t const> tx,
+                           std::span<std::uint8_t>       rx) {
+    { q.read(c, rx) } -> async::sender_of<async::set_value_t()>;
+    { q.write(c, tx) } -> async::sender_of<async::set_value_t()>;
+  };
 
 /// @}
 } // namespace erworks::hal
